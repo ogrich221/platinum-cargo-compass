@@ -1,6 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter, useCanGoBack } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ArrowLeft, ArrowRight, Home } from "lucide-react";
 import { BRAND } from "@/lib/site";
 
 const NAV = [
@@ -101,6 +101,7 @@ export function PageHero({ eyebrow, title, text }: { eyebrow: string; title: str
   return (
     <section className="bg-ink text-ink-foreground">
       <div className="mx-auto max-w-7xl px-4 pb-14 pt-32 sm:px-6 sm:pb-20 sm:pt-40">
+        <PageNav title={eyebrow} />
         <Eyebrow>{eyebrow}</Eyebrow>
         <h1 className="font-display text-4xl font-semibold sm:text-5xl md:text-6xl">{title}</h1>
         <p className="mt-4 max-w-2xl text-ink-foreground/70">{text}</p>
@@ -118,6 +119,27 @@ export function ImageBadge() {
         <path d="M12 22 L16 15 L20 22 Z" className="fill-primary" />
       </svg>
       <span className="font-display text-sm font-semibold tracking-wide">Chartered Platinum Cargo</span>
+    </div>
+  );
+}
+
+function PageNav({ title }: { title: string }) {
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  const btn = "glass-dark inline-flex h-9 items-center gap-1.5 rounded-sm px-3 text-sm hover:text-accent disabled:opacity-40";
+  return (
+    <div className="mb-8 flex flex-wrap items-center gap-2">
+      <button type="button" className={btn} onClick={() => (canGoBack ? router.history.back() : router.navigate({ to: "/" }))}>
+        <ArrowLeft className="h-4 w-4" /> Back
+      </button>
+      <button type="button" className={btn} onClick={() => router.history.forward()} aria-label="Forward">
+        Forward <ArrowRight className="h-4 w-4" />
+      </button>
+      <nav aria-label="Breadcrumb" className="ml-1 flex min-w-0 items-center gap-2 text-sm text-ink-foreground/60">
+        <Link to="/" className="inline-flex items-center gap-1 hover:text-accent"><Home className="h-3.5 w-3.5" />Home</Link>
+        <span>/</span>
+        <span className="truncate text-ink-foreground">{title}</span>
+      </nav>
     </div>
   );
 }
