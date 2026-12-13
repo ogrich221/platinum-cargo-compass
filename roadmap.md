@@ -1,0 +1,1 @@
+- [x] 12-language selector (top-left), no African languages

@@ -2,6 +2,7 @@ import { Link, useRouter, useCanGoBack } from "@tanstack/react-router";
 import { useState } from "react";
 import { Menu, X, ArrowLeft, ArrowRight, Home } from "lucide-react";
 import { BRAND } from "@/lib/site";
+import { LanguageSelector } from "./LanguageSelector";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -19,7 +20,7 @@ export function Logo() {
         <path d="M8 22 L16 8 L24 22 Z" className="fill-accent" />
         <path d="M12 22 L16 15 L20 22 Z" className="fill-primary" />
       </svg>
-      <span className="font-display text-lg sm:text-xl font-semibold leading-none tracking-wide">
+      <span translate="no" className="notranslate font-display text-lg sm:text-xl font-semibold leading-none tracking-wide">
         Chartered <span className="text-accent">Platinum</span> Cargo
       </span>
     </Link>
@@ -31,7 +32,7 @@ export function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 glass-dark border-x-0 border-t-0 text-ink-foreground">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4">
-        <Logo />
+        <div className="flex min-w-0 items-center gap-3"><LanguageSelector /><div className="hidden sm:block"><Logo /></div><div className="sm:hidden"><MiniLogo /></div></div>
         <nav className="hidden items-center gap-8 md:flex">
           {NAV.map((n) => (
             <Link
@@ -141,5 +142,13 @@ function PageNav({ title }: { title: string }) {
         <span className="truncate text-ink-foreground">{title}</span>
       </nav>
     </div>
+  );
+}
+
+function MiniLogo() {
+  return (
+    <Link to="/" aria-label="Chartered Platinum Cargo home" className="notranslate font-display text-lg font-semibold" translate="no">
+      CP<span className="text-accent">C</span>
+    </Link>
   );
 }
