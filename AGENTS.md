@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Shared site content (services, demo shipments, tracking lookup) lives in src/lib/site.ts; header/footer in src/components/SiteChrome.tsx rendered by __root.tsx. Why: one source for copy and data across pages.

@@ -1,0 +1,110 @@
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Menu, X } from "lucide-react";
+import { BRAND } from "@/lib/site";
+
+const NAV = [
+  { to: "/", label: "Home" },
+  { to: "/services", label: "Services" },
+  { to: "/track", label: "Track" },
+  { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact" },
+] as const;
+
+export function Logo() {
+  return (
+    <Link to="/" className="flex items-center gap-3">
+      <svg viewBox="0 0 32 32" className="h-8 w-8 shrink-0" aria-hidden>
+        <rect width="32" height="32" rx="4" className="fill-primary" />
+        <path d="M8 22 L16 8 L24 22 Z" className="fill-accent" />
+        <path d="M12 22 L16 15 L20 22 Z" className="fill-primary" />
+      </svg>
+      <span className="font-display text-xl font-semibold leading-none tracking-wide">
+        Chartered <span className="text-accent">Platinum</span> Cargo
+      </span>
+    </Link>
+  );
+}
+
+export function Header() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="sticky top-0 z-40 border-b border-ink-foreground/10 bg-ink text-ink-foreground">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4">
+        <Logo />
+        <nav className="hidden items-center gap-8 md:flex">
+          {NAV.map((n) => (
+            <Link
+              key={n.to}
+              to={n.to}
+              className="text-sm tracking-wide text-ink-foreground/75 transition-colors hover:text-accent"
+              activeProps={{ className: "text-accent" }}
+              activeOptions={{ exact: true }}
+            >
+              {n.label}
+            </Link>
+          ))}
+          <Link to="/quote" className="rounded-sm bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground hover:bg-accent/90">
+            Get a Quote
+          </Link>
+        </nav>
+        <button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">
+          {open ? <X /> : <Menu />}
+        </button>
+      </div>
+      {open && (
+        <nav className="flex flex-col gap-4 border-t border-ink-foreground/10 px-6 py-4 md:hidden">
+          {NAV.map((n) => (
+            <Link key={n.to} to={n.to} onClick={() => setOpen(false)}>{n.label}</Link>
+          ))}
+          <Link to="/quote" onClick={() => setOpen(false)} className="text-accent">Get a Quote</Link>
+        </nav>
+      )}
+    </header>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="bg-ink text-ink-foreground/70">
+      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-4">
+        <div className="md:col-span-2">
+          <Logo />
+          <p className="mt-4 max-w-sm text-sm">Premium courier, freight and logistics — by sea, by air and by road, handled with care at every step.</p>
+        </div>
+        <div>
+          <h4 className="mb-3 text-xs uppercase tracking-[0.2em] text-accent">Company</h4>
+          <ul className="space-y-2 text-sm">
+            <li><Link to="/about">About us</Link></li>
+            <li><Link to="/services">Services</Link></li>
+            <li><Link to="/contact">Contact</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="mb-3 text-xs uppercase tracking-[0.2em] text-accent">Shipping</h4>
+          <ul className="space-y-2 text-sm">
+            <li><Link to="/track">Track a shipment</Link></li>
+            <li><Link to="/quote">Request a quote</Link></li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-ink-foreground/10 py-6 text-center text-xs">© 2026 {BRAND}. All rights reserved.</div>
+    </footer>
+  );
+}
+
+export function Eyebrow({ children }: { children: React.ReactNode }) {
+  return <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-accent">{children}</p>;
+}
+
+export function PageHero({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
+  return (
+    <section className="bg-ink text-ink-foreground">
+      <div className="mx-auto max-w-7xl px-6 py-20">
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h1 className="font-display text-5xl font-semibold md:text-6xl">{title}</h1>
+        <p className="mt-4 max-w-2xl text-ink-foreground/70">{text}</p>
+      </div>
+    </section>
+  );
+}
