@@ -19,7 +19,7 @@ export function Logo() {
         <path d="M8 22 L16 8 L24 22 Z" className="fill-accent" />
         <path d="M12 22 L16 15 L20 22 Z" className="fill-primary" />
       </svg>
-      <span className="font-display text-xl font-semibold leading-none tracking-wide">
+      <span className="font-display text-lg sm:text-xl font-semibold leading-none tracking-wide">
         Chartered <span className="text-accent">Platinum</span> Cargo
       </span>
     </Link>
@@ -29,8 +29,8 @@ export function Logo() {
 export function Header() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-foreground/10 bg-ink text-ink-foreground">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4">
+    <header className="fixed inset-x-0 top-0 z-40 glass-dark border-x-0 border-t-0 text-ink-foreground">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4">
         <Logo />
         <nav className="hidden items-center gap-8 md:flex">
           {NAV.map((n) => (
@@ -48,16 +48,16 @@ export function Header() {
             Get a Quote
           </Link>
         </nav>
-        <button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">
+        <button className="p-2 md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">
           {open ? <X /> : <Menu />}
         </button>
       </div>
       {open && (
-        <nav className="flex flex-col gap-4 border-t border-ink-foreground/10 px-6 py-4 md:hidden">
+        <nav className="flex flex-col gap-1 border-t border-ink-foreground/10 px-4 py-3 md:hidden">
           {NAV.map((n) => (
-            <Link key={n.to} to={n.to} onClick={() => setOpen(false)}>{n.label}</Link>
+            <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="rounded-sm px-2 py-3 hover:bg-ink-foreground/10">{n.label}</Link>
           ))}
-          <Link to="/quote" onClick={() => setOpen(false)} className="text-accent">Get a Quote</Link>
+          <Link to="/quote" onClick={() => setOpen(false)} className="rounded-sm px-2 py-3 text-accent">Get a Quote</Link>
         </nav>
       )}
     </header>
@@ -67,8 +67,8 @@ export function Header() {
 export function Footer() {
   return (
     <footer className="bg-ink text-ink-foreground/70">
-      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-4">
-        <div className="md:col-span-2">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 sm:grid-cols-2 md:grid-cols-4">
+        <div className="sm:col-span-2">
           <Logo />
           <p className="mt-4 max-w-sm text-sm">Premium courier, freight and logistics — by sea, by air and by road, handled with care at every step.</p>
         </div>
@@ -100,11 +100,24 @@ export function Eyebrow({ children }: { children: React.ReactNode }) {
 export function PageHero({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
   return (
     <section className="bg-ink text-ink-foreground">
-      <div className="mx-auto max-w-7xl px-6 py-20">
+      <div className="mx-auto max-w-7xl px-4 pb-14 pt-32 sm:px-6 sm:pb-20 sm:pt-40">
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="font-display text-5xl font-semibold md:text-6xl">{title}</h1>
+        <h1 className="font-display text-4xl font-semibold sm:text-5xl md:text-6xl">{title}</h1>
         <p className="mt-4 max-w-2xl text-ink-foreground/70">{text}</p>
       </div>
     </section>
+  );
+}
+
+export function ImageBadge() {
+  return (
+    <div className="glass-dark absolute bottom-3 left-3 flex items-center gap-2 rounded-sm px-3 py-1.5 text-ink-foreground">
+      <svg viewBox="0 0 32 32" className="h-5 w-5" aria-hidden>
+        <rect width="32" height="32" rx="4" className="fill-primary" />
+        <path d="M8 22 L16 8 L24 22 Z" className="fill-accent" />
+        <path d="M12 22 L16 15 L20 22 Z" className="fill-primary" />
+      </svg>
+      <span className="font-display text-sm font-semibold tracking-wide">Chartered Platinum Cargo</span>
+    </div>
   );
 }

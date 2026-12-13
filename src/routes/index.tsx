@@ -4,7 +4,7 @@ import hero from "@/assets/hero.jpg";
 import ship from "@/assets/ship.jpg";
 import air from "@/assets/air.jpg";
 import road from "@/assets/road.jpg";
-import { Eyebrow } from "@/components/SiteChrome";
+import { Eyebrow, ImageBadge } from "@/components/SiteChrome";
 import { TrackForm } from "@/components/TrackForm";
 import { SERVICES } from "@/lib/site";
 
@@ -39,17 +39,17 @@ function Index() {
       <section className="relative overflow-hidden bg-ink text-ink-foreground">
         <img src={hero} alt="Silver cargo jet being loaded at night" fetchPriority="high" width={1792} height={1008} className="absolute inset-0 h-full w-full object-cover opacity-60" />
         <div className="absolute inset-0 bg-ink-fade" />
-        <div className="relative mx-auto max-w-7xl px-6 pb-28 pt-32 md:pt-44">
+        <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-32 sm:px-6 md:pb-28 md:pt-44">
           <Eyebrow>Your cargo. Our charter.</Eyebrow>
-          <h1 className="max-w-4xl font-display text-5xl font-semibold leading-[1.05] md:text-7xl">
+          <h1 className="max-w-4xl font-display text-4xl font-semibold leading-[1.05] sm:text-5xl md:text-7xl">
             Delivering more than packages. <em className="text-platinum-sheen">Delivering trust.</em>
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-ink-foreground/75">
+          <p className="mt-6 max-w-xl text-base sm:text-lg text-ink-foreground/75">
             From local parcels to international freight, Chartered Platinum Cargo moves what matters to you — securely, transparently and on time.
           </p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            <Link to="/track" className="rounded-sm bg-accent px-7 py-3.5 font-semibold text-accent-foreground hover:bg-accent/90">Track Your Shipment</Link>
-            <Link to="/services" className="rounded-sm border border-ink-foreground/30 px-7 py-3.5 font-semibold hover:border-accent hover:text-accent">Explore our services</Link>
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:gap-4">
+            <Link to="/track" className="rounded-sm bg-accent px-7 py-3.5 text-center font-semibold text-accent-foreground hover:bg-accent/90">Track Your Shipment</Link>
+            <Link to="/services" className="glass-dark rounded-sm px-7 py-3.5 text-center font-semibold hover:border-accent hover:text-accent">Explore our services</Link>
           </div>
           <div className="mt-14 flex flex-wrap gap-x-10 gap-y-3 text-sm text-ink-foreground/70">
             <span className="flex items-center gap-2"><Zap className="h-4 w-4 text-accent" />Fast & reliable</span>
@@ -59,22 +59,22 @@ function Index() {
         </div>
       </section>
 
-      <section className="relative z-10 mx-auto -mt-14 max-w-5xl px-6">
-        <div className="rounded-sm border border-border bg-card p-8 shadow-2xl">
-          <h2 className="font-display text-3xl font-semibold">Track your shipment</h2>
+      <section className="relative z-10 mx-auto -mt-14 max-w-5xl px-4 sm:px-6">
+        <div className="glass rounded-md p-5 sm:p-8">
+          <h2 className="font-display text-2xl font-semibold sm:text-3xl">Track your shipment</h2>
           <p className="mb-5 mt-1 text-muted-foreground">Real-time updates from collection to delivery.</p>
           <TrackForm />
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-24">
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div><Eyebrow>Solutions that go the extra mile</Eyebrow><h2 className="font-display text-5xl font-semibold">One partner. Every delivery.</h2></div>
+          <div><Eyebrow>Solutions that go the extra mile</Eyebrow><h2 className="font-display text-3xl font-semibold sm:text-5xl">One partner. Every delivery.</h2></div>
           <Link to="/services" className="font-semibold text-primary hover:text-accent">View all services →</Link>
         </div>
-        <div className="mt-12 grid gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-3">
+        <div className="mt-12 grid gap-px sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
           {SERVICES.map((s, i) => (
-            <div key={s.title} className="bg-card p-8 transition-colors hover:bg-secondary">
+            <div key={s.title} className="glass rounded-md p-6 transition-transform hover:-translate-y-1 sm:p-8">
               <span className="font-display text-4xl text-accent">{String(i + 1).padStart(2, "0")}</span>
               <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{s.text}</p>
@@ -83,13 +83,13 @@ function Index() {
         </div>
       </section>
 
-      <section className="bg-secondary py-24">
-        <div className="mx-auto max-w-7xl px-6">
+      <section className="py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <Eyebrow>Simple from start to finish</Eyebrow>
-          <h2 className="font-display text-5xl font-semibold">Your shipment, in four steps.</h2>
-          <div className="mt-12 grid gap-8 md:grid-cols-4">
+          <h2 className="font-display text-3xl font-semibold sm:text-5xl">Your shipment, in four steps.</h2>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 md:grid-cols-4 md:gap-6">
             {STEPS.map(([t, d], i) => (
-              <div key={t} className="border-t-2 border-accent pt-6">
+              <div key={t} className="glass rounded-md border-t-2 border-t-accent p-6">
                 <span className="text-sm font-semibold text-muted-foreground">STEP {i + 1}</span>
                 <h3 className="mt-2 text-lg font-semibold">{t}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{d}</p>
@@ -99,13 +99,16 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-24">
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
         <Eyebrow>By sea. By air. By road.</Eyebrow>
-        <h2 className="font-display text-5xl font-semibold">More ways to move. One commitment to safety.</h2>
-        <div className="mt-12 grid gap-8 lg:grid-cols-3">
+        <h2 className="font-display text-3xl font-semibold sm:text-5xl">More ways to move. One commitment to safety.</h2>
+        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {MODES.map((m) => (
-            <article key={m.title} className="overflow-hidden rounded-sm border border-border bg-card">
+            <article key={m.title} className="glass overflow-hidden rounded-md">
+              <div className="relative">
               <img src={m.img} alt={m.title} loading="lazy" width={1472} height={1104} className="aspect-[4/3] w-full object-cover" />
+              <ImageBadge />
+              </div>
               <div className="p-7">
                 <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">{m.tag}</p>
                 <h3 className="mt-2 font-display text-3xl font-semibold">{m.title}</h3>
@@ -118,13 +121,13 @@ function Index() {
         </div>
       </section>
 
-      <section className="bg-ink py-24 text-ink-foreground">
-        <div className="mx-auto max-w-7xl px-6">
+      <section className="bg-ink py-16 text-ink-foreground sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <Eyebrow>Confidence in every connection</Eyebrow>
-          <h2 className="font-display text-5xl font-semibold">Why customers trust Platinum.</h2>
-          <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+          <h2 className="font-display text-3xl font-semibold sm:text-5xl">Why customers trust Platinum.</h2>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {WHY.map(([Icon, t, d]) => (
-              <div key={t}>
+              <div key={t} className="glass-dark rounded-md p-6">
                 <Icon className="h-7 w-7 text-accent" />
                 <h3 className="mt-4 text-lg font-semibold">{t}</h3>
                 <p className="mt-2 text-sm text-ink-foreground/65">{d}</p>
@@ -134,13 +137,13 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-24 text-center">
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 text-center">
         <Eyebrow>Built for your business</Eyebrow>
-        <h2 className="mx-auto max-w-3xl font-display text-5xl font-semibold">Logistics that keep your business moving.</h2>
-        <p className="mx-auto mt-4 max-w-xl text-muted-foreground">Corporate parcel delivery, bulk shipping and dedicated account support — designed around your operations.</p>
-        <div className="mt-8 flex justify-center gap-4">
+        <h2 className="mx-auto max-w-3xl font-display text-3xl font-semibold sm:text-5xl">Logistics that keep your business moving.</h2>
+        <p className="mx-auto mt-4 max-w-xl text-muted-foreground">Corporate parcel delivery, bulk shipping and business logistics support — designed around your operations.</p>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row sm:gap-4">
           <Link to="/quote" className="rounded-sm bg-primary px-7 py-3.5 font-semibold text-primary-foreground">Get a Quote</Link>
-          <Link to="/contact" className="rounded-sm border border-primary px-7 py-3.5 font-semibold text-primary">Partner With Us</Link>
+          <Link to="/contact" className="glass rounded-sm px-7 py-3.5 font-semibold text-primary">Contact Us</Link>
         </div>
       </section>
     </>

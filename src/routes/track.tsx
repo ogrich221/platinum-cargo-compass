@@ -17,15 +17,15 @@ function Track() {
   return (
     <>
       <PageHero eyebrow="Tracking" title="Where is my shipment?" text="Enter the tracking number from your receipt or confirmation email." />
-      <section className="mx-auto max-w-4xl px-6 py-16">
+      <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
         <TrackForm key={n} initial={n ?? ""} />
-        {n && !s && <p className="mt-10 rounded-sm border border-border bg-card p-6">No shipment found for <strong>{n}</strong>. Please check the number and try again.</p>}
+        {n && !s && <p className="mt-10 glass rounded-md p-6">No shipment found for <strong>{n}</strong>. Please check the number and try again.</p>}
         {s && (
-          <div className="mt-10 rounded-sm border border-border bg-card p-8">
+          <div className="mt-10 glass rounded-md p-5 sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="text-sm text-muted-foreground">{s.service}</p>
-                <h2 className="font-display text-3xl font-semibold">{s.number}</h2>
+                <h2 className="break-all font-display text-2xl font-semibold sm:text-3xl">{s.number}</h2>
               </div>
               <span className="rounded-sm bg-accent px-3 py-1 text-sm font-semibold text-accent-foreground">{s.status}</span>
             </div>

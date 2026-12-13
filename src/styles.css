@@ -127,3 +127,22 @@
 @utility bg-ink-fade {
   background-image: var(--gradient-ink);
 }
+@utility glass {
+  background-color: color-mix(in oklab, var(--card) 55%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid color-mix(in oklab, var(--card) 70%, transparent);
+  box-shadow: 0 10px 40px -12px color-mix(in oklab, var(--ink) 25%, transparent);
+}
+@utility glass-dark {
+  background-color: color-mix(in oklab, var(--ink) 70%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid color-mix(in oklab, var(--ink-foreground) 14%, transparent);
+}
+@layer base {
+  body {
+    background-image:
+      radial-gradient(40rem 30rem at 10% 20%, color-mix(in oklab, var(--accent) 18%, transparent), transparent 70%),
+      radial-gradient(40rem 30rem at 90% 60%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%);
+    background-attachment: fixed;
+  }
+}

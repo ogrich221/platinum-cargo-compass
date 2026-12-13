@@ -11,7 +11,7 @@ function Quote() {
   return (
     <>
       <PageHero eyebrow="Get a quote" title="Find your shipping solution." text="Tell us about your shipment and we'll confirm routes, timing and pricing." />
-      <section className="mx-auto max-w-3xl px-6 py-20"><RequestForm kind="quote" /></section>
+      <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-20"><RequestForm kind="quote" /></section>
     </>
   );
 }

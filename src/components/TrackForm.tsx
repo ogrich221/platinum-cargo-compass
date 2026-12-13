@@ -18,7 +18,7 @@ export function TrackForm({ initial = "" }: { initial?: string }) {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder="Enter tracking number"
-          className="h-12 flex-1 rounded-sm border border-input bg-card px-4 text-foreground outline-hidden focus:ring-2 focus:ring-ring"
+          className="h-12 min-w-0 flex-1 rounded-sm border border-input bg-card/70 px-4 text-foreground outline-hidden focus:ring-2 focus:ring-ring"
         />
         <button type="submit" className="inline-flex h-12 items-center justify-center gap-2 rounded-sm bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary/90">
           <Search className="h-4 w-4" /> Track Shipment

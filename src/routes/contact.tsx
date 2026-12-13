@@ -11,7 +11,7 @@ function Contact() {
   return (
     <>
       <PageHero eyebrow="Contact" title="We're here to help." text="Questions about a shipment or a partnership? Send us a message." />
-      <section className="mx-auto max-w-3xl px-6 py-20"><RequestForm kind="contact" /></section>
+      <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-20"><RequestForm kind="contact" /></section>
     </>
   );
 }
