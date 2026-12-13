@@ -29,4 +29,6 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Shared site content (services, demo shipments, tracking lookup) lives in src/lib/site.ts; header/footer in src/components/SiteChrome.tsx rendered by __root.tsx. Why: one source for copy and data across pages.
+- Shared brand and service copy lives in src/lib/site.ts; header/footer in src/components/SiteChrome.tsx rendered by __root.tsx. Why: one source for site content.
+- Shipment validation lives in src/lib/shipments.ts and Cloud calls in shipments.functions.ts; admin writes verify user_roles and RLS, and public lookup uses an exact-number RPC with safe fields only. Why: prevent unauthorized changes and shipment enumeration.
+- Private routes use the client-only _authenticated.tsx layout and server auth middleware; profiles never hold roles. Why: avoid SSR sign-in loops and privilege escalation.

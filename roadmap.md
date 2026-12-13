@@ -1,1 +1,5 @@
-- [x] 12-language selector (top-left), no African languages
+- [ ] Store shipments and tracking history securely in Lovable Cloud
+- [ ] Add profiles, sign-in and administrator-only shipment dashboard
+- [ ] Replace demo lookup with real shipment tracking
+- [ ] Verify tracking, access restrictions and mobile layout
+- [ ] Assign owner administrator access (awaiting email address)

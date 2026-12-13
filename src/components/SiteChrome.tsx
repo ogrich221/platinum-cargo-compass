@@ -1,5 +1,6 @@
 import { Link, useRouter, useCanGoBack } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Menu, X, ArrowLeft, ArrowRight, Home } from "lucide-react";
 import { BRAND } from "@/lib/site";
 import { LanguageSelector } from "./LanguageSelector";
@@ -29,11 +30,14 @@ export function Logo() {
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const router = useRouter();
+  useEffect(() => { supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user)); }, [router.state.location.href]);
   return (
     <header className="fixed inset-x-0 top-0 z-40 glass-dark border-x-0 border-t-0 text-ink-foreground">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex min-w-0 items-center gap-3"><LanguageSelector /><div className="hidden sm:block"><Logo /></div><div className="sm:hidden"><MiniLogo /></div></div>
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-5 lg:flex">
           {NAV.map((n) => (
             <Link
               key={n.to}
@@ -45,19 +49,21 @@ export function Header() {
               {n.label}
             </Link>
           ))}
+          <Link to={signedIn ? "/admin" : "/auth"} className="text-sm text-ink-foreground/75 hover:text-accent">{signedIn ? "Dashboard" : "Admin sign in"}</Link>
           <Link to="/quote" className="rounded-sm bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground hover:bg-accent/90">
             Get a Quote
           </Link>
         </nav>
-        <button className="p-2 md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">
+        <button className="p-2 lg:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">
           {open ? <X /> : <Menu />}
         </button>
       </div>
       {open && (
-        <nav className="flex flex-col gap-1 border-t border-ink-foreground/10 px-4 py-3 md:hidden">
+        <nav className="flex flex-col gap-1 border-t border-ink-foreground/10 px-4 py-3 lg:hidden">
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="rounded-sm px-2 py-3 hover:bg-ink-foreground/10">{n.label}</Link>
           ))}
+          <Link to={signedIn ? "/admin" : "/auth"} onClick={() => setOpen(false)} className="rounded-sm px-2 py-3">{signedIn ? "Dashboard" : "Admin sign in"}</Link>
           <Link to="/quote" onClick={() => setOpen(false)} className="rounded-sm px-2 py-3 text-accent">Get a Quote</Link>
         </nav>
       )}
@@ -79,6 +85,7 @@ export function Footer() {
             <li><Link to="/about">About us</Link></li>
             <li><Link to="/services">Services</Link></li>
             <li><Link to="/contact">Contact</Link></li>
+            <li><Link to="/admin">Admin dashboard</Link></li>
           </ul>
         </div>
         <div>

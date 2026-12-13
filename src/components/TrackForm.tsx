@@ -1,7 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { SAMPLE_NUMBERS } from "@/lib/site";
 
 export function TrackForm({ initial = "" }: { initial?: string }) {
   const [value, setValue] = useState(initial);
@@ -24,15 +23,7 @@ export function TrackForm({ initial = "" }: { initial?: string }) {
           <Search className="h-4 w-4" /> Track Shipment
         </button>
       </form>
-      <p className="mt-3 text-sm text-muted-foreground">
-        Try sample:{" "}
-        {SAMPLE_NUMBERS.map((n, i) => (
-          <span key={n}>
-            {i > 0 && " · "}
-            <button type="button" className="font-medium text-primary underline-offset-4 hover:underline" onClick={() => { setValue(n); go(n); }}>{n}</button>
-          </span>
-        ))}
-      </p>
+
     </div>
   );
 }
