@@ -33,11 +33,9 @@ export function TawkChat() {
     }
 
     window.Tawk_API = api ?? {};
-    window.Tawk_API.autoStart = false;
+    window.Tawk_API.autoStart = true;
     window.Tawk_API.onLoad = () => {
-      if (isChatPage(window.location.pathname)) {
-        window.Tawk_API?.start?.({ showWidget: true });
-      } else {
+      if (!isChatPage(window.location.pathname)) {
         window.Tawk_API?.hideWidget?.();
         window.Tawk_API?.shutdown?.();
       }

@@ -18,12 +18,12 @@ describe('Tawk chat privacy', () => {
   it('loads the supplied widget once on public pages', () => {
     const view = render(<TawkChat />);
     expect(document.getElementById('company-tawk-chat')).toHaveAttribute('src', 'https://embed.tawk.to/6b202fa4e4485743c11abb37/1k9qrk7o3');
+    expect(window.Tawk_API!.autoStart).toBe(true);
     const start = vi.fn();
     window.Tawk_API!.start = start;
-    window.Tawk_API!.onLoad!();
-    expect(start).toHaveBeenCalledWith({ showWidget: true });
     state.pathname = '/about';
     view.rerender(<TawkChat />);
+    expect(start).toHaveBeenCalledWith({ showWidget: true });
     expect(document.querySelectorAll('#company-tawk-chat')).toHaveLength(1);
   });
 
