@@ -3,6 +3,7 @@ import { z } from "zod";
 import { MapPin } from "lucide-react";
 import { PageHero } from "@/components/SiteChrome";
 import { TrackForm } from "@/components/TrackForm";
+import { TrackingMapPanel } from "@/components/TrackingMapPanel";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { lookupShipment } from "@/lib/shipments.functions";
 import { displayProgress, trackingNumber } from "@/lib/shipments";
@@ -47,7 +48,11 @@ function Track() {
               <div><p className="text-muted-foreground">Last updated</p><p className="font-semibold">{s.events[0] ? new Date(s.events[0].date).toLocaleString() : "—"}</p></div>
             </div>
             <div className="mt-6 flex items-center gap-3"><div className="h-2 flex-1 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-primary" style={{ width: displayProgress(s) + "%" }} /></div><span className="text-sm font-semibold">{displayProgress(s)}%</span></div>
-            <ol className="mt-8 space-y-6 border-l-2 border-border pl-6">
+            <div className="mt-8">
+              <TrackingMapPanel shipment={s} />
+            </div>
+            <h3 className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">Tracking History</h3>
+            <ol className="mt-4 space-y-6 border-l-2 border-border pl-6">
               {s.events.map((e) => (
                 <li key={`${e.date}-${e.status}`} className="relative">
                   <span className="absolute -left-[31px] top-1 h-3 w-3 rounded-full bg-accent" />
