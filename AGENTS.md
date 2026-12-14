@@ -35,3 +35,5 @@ use the editor.
 
 - Sitemap URLs derive from required staticData.sitemap decisions on routes via src/lib/sitemap.ts; exclude private subtrees and omit non-authoritative lastmod. Why: public discovery stays current without exposing private pages.
 - PageLoading lives in the root shell and follows hydration/router loading state without a forced delay. Why: one branded loading screen covers initial openings and navigation without slowing ready pages.
+- Tracking event notes are admin-only; both track_shipment and publicShipment omit their content. Why: free-text notes can contain sender and receiver contact details.
+- Signup must never create administrator roles; preserve explicitly provisioned user_roles and the single-admin constraint. Why: public registration cannot authorize privileged access.

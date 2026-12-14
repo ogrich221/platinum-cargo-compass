@@ -118,7 +118,8 @@ export const publicShipment = z.object({
   distance_left_km: z.number().nullable().optional(),
   current_location: z.string().optional(),
   updated_at: z.string().optional(),
-  events: z.array(z.object({ date: z.string(), status: z.string(), location: z.string(), note: z.string() })),
+  // Defense in depth: even a legacy RPC response cannot expose private notes.
+  events: z.array(z.object({ date: z.string(), status: z.string(), location: z.string(), note: z.unknown().transform(() => '') })),
 });
 
 export function displayProgress(s: { status: string; progress?: number | null | undefined }) {

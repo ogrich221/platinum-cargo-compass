@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   generateTrackingCode,
   isShipmentOverdue,
+  publicShipment,
   shipmentDetailsInput,
   shipmentInput,
   shipmentProgress,
@@ -20,6 +21,17 @@ import {
 } from '../lib/geo';
 
 describe('shipment tracking rules', () => {
+  it('never exposes private notes or contacts in public shipment responses', () => {
+    const result = publicShipment.parse({
+      number: 'CPC-EXP-772910', service: 'Express Delivery', origin: 'London',
+      destination: 'New York', status: 'Shipment created', eta: null,
+      events: [{ date: '2026-12-14T12:00:00Z', status: 'Shipment created', location: 'London',
+        note: 'Sender: Private Person (private@example.test) | Receiver: Other Person (+1 555 0100)' }],
+    });
+    expect(result.events[0]?.note).toBe('');
+    expect(JSON.stringify(result)).not.toContain('private@example.test');
+    expect(result.events[0]?.location).toBe('London');
+  });
   it('normalizes tracking numbers for exact customer lookup', () => {
     expect(trackingNumber.parse('  cpc-exp-772910 ')).toBe('CPC-EXP-772910');
   });
