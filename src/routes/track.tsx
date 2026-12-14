@@ -5,7 +5,7 @@ import { PageHero } from "@/components/SiteChrome";
 import { TrackForm } from "@/components/TrackForm";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { lookupShipment } from "@/lib/shipments.functions";
-import { shipmentProgress, trackingNumber } from "@/lib/shipments";
+import { displayProgress, trackingNumber } from "@/lib/shipments";
 const options = (n?: string) => queryOptions({ queryKey: ["tracking", n], queryFn: () => n && trackingNumber.safeParse(n).success ? lookupShipment({ data: n }) : Promise.resolve(null), staleTime: 0 });
 
 export const Route = createFileRoute("/track")({
@@ -41,7 +41,12 @@ function Track() {
               <div><p className="text-muted-foreground">To</p><p className="font-semibold">{s.destination}</p></div>
               <div><p className="text-muted-foreground">Estimated delivery</p><p className="font-semibold">{s.eta ?? "Not set"}</p></div>
             </div>
-            <div className="mt-6 h-2 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-primary" style={{ width: shipmentProgress(s.status) + "%" }} /></div>
+            <div className="mt-6 grid gap-4 text-sm sm:grid-cols-3">
+              <div><p className="text-muted-foreground">Current location</p><p className="font-semibold">{s.current_location || s.events[0]?.location || "Not set"}</p></div>
+              <div><p className="text-muted-foreground">Distance</p><p className="font-semibold">{s.distance_km != null ? `${s.distance_km} km total` : "Not set"}{s.distance_left_km != null && ` · ${s.distance_left_km} km to go`}</p></div>
+              <div><p className="text-muted-foreground">Last updated</p><p className="font-semibold">{s.events[0] ? new Date(s.events[0].date).toLocaleString() : "—"}</p></div>
+            </div>
+            <div className="mt-6 flex items-center gap-3"><div className="h-2 flex-1 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-primary" style={{ width: displayProgress(s) + "%" }} /></div><span className="text-sm font-semibold">{displayProgress(s)}%</span></div>
             <ol className="mt-8 space-y-6 border-l-2 border-border pl-6">
               {s.events.map((e) => (
                 <li key={`${e.date}-${e.status}`} className="relative">

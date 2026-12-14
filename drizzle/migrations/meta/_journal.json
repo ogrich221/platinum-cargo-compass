@@ -15,6 +15,13 @@
       "when": 1797255916200,
       "tag": "0001_single_owner_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797264829332,
+      "tag": "0002_shipment_progress_distance_location",
+      "breakpoints": true
     }
   ]
 }

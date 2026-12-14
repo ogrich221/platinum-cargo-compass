@@ -36,11 +36,15 @@ export type Database = {
       shipments: {
         Row: {
           created_at: string
+          current_location: string
           destination: string
+          distance_km: number | null
+          distance_left_km: number | null
           eta: string | null
           id: string
           number: string
           origin: string
+          progress: number | null
           service: string
           status: string
           updated_at: string
@@ -48,22 +52,30 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          current_location?: string
           destination: string
+          distance_km?: number | null
+          distance_left_km?: number | null
           eta?: string | null
           id?: string
           number: string
           origin: string
+          progress?: number | null
           service: string
           status?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
+          current_location?: string
           destination?: string
+          distance_km?: number | null
+          distance_left_km?: number | null
           eta?: string | null
           id?: string
           number?: string
           origin?: string
+          progress?: number | null
           service?: string
           status?: string
           updated_at?: string
@@ -136,6 +148,20 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      save_tracking: {
+        Args: {
+          _distance: number
+          _distance_left: number
+          _eta: string
+          _id: string
+          _location: string
+          _note: string
+          _occurred_at: string
+          _progress: number
+          _status: string
+        }
+        Returns: undefined
       }
       track_shipment: { Args: { _number: string }; Returns: Json }
       update_tracking: {

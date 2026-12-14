@@ -2,29 +2,109 @@ import { createFileRoute, Link, useNavigate, useRouter } from '@tanstack/react-r
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
-import { Package, Truck, CheckCircle, Plus, LogOut } from 'lucide-react';
-import { PageHero } from '@/components/SiteChrome';
+import { Package, Truck, CheckCircle, PauseCircle, Plus, LogOut, Search, MapPin, Route as RouteIcon, Clock, ExternalLink, Home, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { createShipment, getDashboard, updateTracking } from '@/lib/shipments.functions';
-import { shipmentInput, STATUSES, updateInput } from '@/lib/shipments';
+import { displayProgress, shipmentInput, STATUSES, updateInput } from '@/lib/shipments';
 import { SERVICES } from '@/lib/site';
+
 const options = () => queryOptions({ queryKey: ['admin-shipments'], queryFn: () => getDashboard() });
-export const Route = createFileRoute('/_authenticated/admin')({ loader: ({ context }) => context.queryClient.ensureQueryData(options()), head: () => ({ meta: [{ title: 'Shipment Dashboard | Chartered Platinum Cargo' }, { name: 'description', content: 'Manage shipments and tracking updates.' }, { property: 'og:title', content: 'Shipment Dashboard | Chartered Platinum Cargo' }, { property: 'og:description', content: 'Manage shipments and tracking updates.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }), errorComponent: ({ reset }) => { const router = useRouter(); return <section className="mx-auto max-w-xl px-4 py-40"><p>Unable to load the dashboard.</p><Button onClick={() => { router.invalidate(); reset(); }}>Try again</Button></section>; }, notFoundComponent: () => <p>Dashboard not found.</p>, component: Admin });
-const field = 'mt-1 h-12 w-full rounded-sm border bg-card/70 px-3';
+export const Route = createFileRoute('/_authenticated/admin')({ loader: ({ context }) => context.queryClient.ensureQueryData(options()), head: () => ({ meta: [{ title: 'Shipment Dashboard | Chartered Platinum Cargo' }, { name: 'description', content: 'Manage shipments and tracking updates.' }, { name: 'robots', content: 'noindex' }] }), errorComponent: ({ reset }) => { const router = useRouter(); return <section className="mx-auto max-w-xl px-4 py-40"><p>Unable to load the dashboard.</p><Button onClick={() => { router.invalidate(); reset(); }}>Try again</Button></section>; }, notFoundComponent: () => <p>Dashboard not found.</p>, component: Admin });
+
+const field = 'mt-1 h-11 w-full rounded-sm border bg-background px-3 text-sm';
+const localNow = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+
 function Admin() {
   const { data } = useSuspenseQuery(options());
   const cache = useQueryClient(); const navigate = useNavigate();
-  const [adding, setAdding] = useState(false); const [newNumber, setNewNumber] = useState(''); const [selected, setSelected] = useState<string | null>(null); const [message, setMessage] = useState('');
+  const [adding, setAdding] = useState(false); const [newNumber, setNewNumber] = useState('');
+  const [selected, setSelected] = useState<string | null>(null); const [message, setMessage] = useState('');
+  const [query, setQuery] = useState(''); const [filter, setFilter] = useState('All');
+  const [pct, setPct] = useState(0);
   const save = useServerFn(createShipment); const update = useServerFn(updateTracking);
   const refresh = () => { cache.invalidateQueries({ queryKey: ['admin-shipments'] }); cache.invalidateQueries({ queryKey: ['tracking'] }); };
   const create = useMutation({ mutationFn: save, onSuccess: () => { refresh(); setAdding(false); setMessage('Shipment created. Share its tracking number with the customer.'); } });
   const change = useMutation({ mutationFn: update, onSuccess: () => { refresh(); setSelected(null); setMessage('Tracking update saved. Customers can now see it.'); } });
   async function signOut() { await cache.cancelQueries(); cache.clear(); await supabase.auth.signOut(); await navigate({ to: '/auth', replace: true }); }
   const active = data.shipments.find((s) => s.id === selected);
-  return <><PageHero eyebrow="Admin dashboard" title="Shipment command centre" text={data.name ? `Welcome, ${data.name}. Manage your shipments and tracking updates.` : 'Manage your shipments and tracking updates.'} /><section className="mx-auto max-w-7xl px-4 py-10 sm:px-6"><div className="mb-8 flex flex-wrap justify-between gap-3"><p className="text-sm text-muted-foreground">Private administrator area</p><Button variant="outline" onClick={signOut}><LogOut />Sign out</Button></div>{!data.admin ? <div className="glass rounded-md p-8"><h2 className="font-display text-3xl">Administrator approval required</h2><p className="mt-3">You are signed in, but this account has not been approved to manage shipments.</p><p className="mt-2 text-sm text-muted-foreground">Ask the site owner to approve your account. Your profile is private.</p></div> : <>
-  <div className="mb-8 grid gap-4 sm:grid-cols-3">{[{ label: 'Recent shipments', value: data.shipments.length, icon: Package }, { label: 'In transit', value: data.shipments.filter((s) => s.status === 'In transit' || s.status === 'Out for delivery').length, icon: Truck }, { label: 'Delivered', value: data.shipments.filter((s) => s.status === 'Delivered').length, icon: CheckCircle }].map((item) => <div className="glass rounded-md p-6" key={item.label}><item.icon className="mb-4 h-5 w-5 text-primary" /><p className="font-display text-4xl">{item.value}</p><p className="text-sm text-muted-foreground">{item.label}</p></div>)}</div>
-  <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-3xl">Shipments</h2><Button onClick={() => { if (!adding) setNewNumber(`CPC-${crypto.randomUUID().replaceAll('-', '').slice(0, 16).toUpperCase()}`); setAdding(!adding); setMessage(''); }}><Plus />{adding ? 'Cancel new shipment' : 'Add shipment'}</Button></div><p role="status" className="mb-4 text-sm">{message}</p>
-  {adding && <form className="glass mb-8 grid gap-4 rounded-md p-5 sm:grid-cols-2 sm:p-8" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const result = shipmentInput.safeParse(Object.fromEntries(f)); if (!result.success) { setMessage(result.error.issues[0]?.message ?? 'Check the shipment details.'); return; } create.mutate({ data: result.data }); }}><h3 className="font-display text-2xl sm:col-span-2">New shipment</h3><label className="text-sm">Tracking number<input name="number" aria-label="Tracking number" required defaultValue={newNumber} minLength={12} maxLength={64} className={field} /><span className="mt-1 block text-xs text-muted-foreground">Use a unique number and share it only with your customer.</span></label><label className="text-sm">Service<select name="service" className={field}>{SERVICES.map((s) => <option key={s.title}>{s.title}</option>)}</select></label><label className="text-sm">Origin city / country<input name="origin" required maxLength={200} className={field} /></label><label className="text-sm">Destination city / country<input name="destination" required maxLength={200} className={field} /></label><label className="text-sm">Estimated delivery<input name="eta" type="date" className={field} /></label><div className="flex items-end"><Button className="h-12" disabled={create.isPending}>{create.isPending ? 'Saving…' : 'Save shipment'}</Button></div>{create.error && <p role="alert" className="text-destructive sm:col-span-2">{create.error.message}</p>}</form>}
-  <div className="space-y-4">{data.shipments.length === 0 && <div className="glass rounded-md p-10 text-center"><Package className="mx-auto mb-4 h-8 w-8 text-muted-foreground" /><h3 className="font-display text-2xl">No shipments yet</h3><p className="mt-2 text-sm text-muted-foreground">Add your first shipment to start customer tracking.</p></div>}{data.shipments.map((s) => <article key={s.id} className="glass rounded-md p-5 sm:p-6"><div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto]"><div className="min-w-0"><div className="flex flex-wrap items-center gap-3"><h3 className="break-all font-semibold">{s.number}</h3><span className="rounded-sm bg-secondary px-3 py-1 text-xs">{s.status}</span></div><p className="mt-2 text-sm">{s.origin} → {s.destination}</p><p className="mt-1 text-xs text-muted-foreground">{s.service} · Estimated delivery: {s.eta ?? 'Not set'}</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => { setSelected(selected === s.id ? null : s.id); change.reset(); }}>Update tracking</Button><Button variant="ghost" asChild><Link to="/track" search={{ n: s.number }}>View tracking</Link></Button></div></div>{active?.id === s.id && <div className="mt-6 border-t pt-6"><form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const result = updateInput.safeParse({ ...Object.fromEntries(f), id: s.id }); if (!result.success) { setMessage(result.error.issues[0]?.message ?? 'Check the update.'); return; } change.mutate({ data: result.data }); }}><label className="text-sm">Shipment status<select name="status" defaultValue={s.status} className={field}>{STATUSES.map((status) => <option key={status}>{status}</option>)}</select></label><label className="text-sm">Current location<input name="location" required maxLength={200} className={field} /></label><label className="text-sm sm:col-span-2">Customer-visible note<textarea name="note" maxLength={500} className="mt-1 min-h-24 w-full rounded-sm border bg-card/70 p-3" /></label><div><Button disabled={change.isPending}>{change.isPending ? 'Saving…' : 'Save tracking update'}</Button></div>{change.error && <p role="alert" className="text-destructive">{change.error.message}</p>}</form><h4 className="mb-3 mt-6 font-semibold">Tracking history</h4><ol className="space-y-3">{data.events.filter((e) => e.shipment_id === s.id).map((e) => <li key={e.id} className="border-l-2 pl-4 text-sm"><p className="font-semibold">{e.status}</p><p>{e.location} · {new Date(e.occurred_at).toLocaleString()}</p><p className="text-muted-foreground">{e.note}</p></li>)}</ol></div>}</article>)}</div><p className="mt-4 text-xs text-muted-foreground">Showing the latest 100 shipments.</p></>}</section></>;
+  const list = data.shipments.filter((s) => (filter === 'All' || s.status === filter) && `${s.number} ${s.origin} ${s.destination} ${s.current_location}`.toLowerCase().includes(query.toLowerCase()));
+  const open = (s: (typeof data.shipments)[number]) => { setSelected(s.id); setPct(displayProgress(s)); change.reset(); setMessage(''); };
+
+  return (
+    <div className="min-h-screen bg-secondary/40">
+      <header className="sticky top-0 z-30 border-b bg-ink text-ink-foreground">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="min-w-0"><p className="notranslate truncate font-display text-lg font-semibold" translate="no">Chartered <span className="text-accent">Platinum</span> Cargo</p><p className="text-xs text-ink-foreground/60">Admin dashboard</p></div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button variant="ghost" size="sm" asChild className="text-ink-foreground hover:bg-ink-foreground/10 hover:text-accent"><Link to="/"><Home />View website</Link></Button>
+            <Button variant="outline" size="sm" onClick={signOut} className="border-ink-foreground/30 bg-transparent text-ink-foreground hover:bg-ink-foreground/10"><LogOut />Sign out</Button>
+          </div>
+        </div>
+      </header>
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <h1 className="font-display text-3xl font-semibold sm:text-4xl">{data.name ? `Welcome, ${data.name}` : 'Shipment command centre'}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Add shipments and update what your customers see when they track.</p>
+        {!data.admin ? <div className="mt-8 rounded-md border bg-card p-8"><h2 className="font-display text-2xl">Administrator approval required</h2><p className="mt-3">You are signed in, but this account cannot manage shipments.</p></div> : <>
+          <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {[{ label: 'All shipments', value: data.shipments.length, icon: Package }, { label: 'In transit', value: data.shipments.filter((s) => s.status === 'In transit' || s.status === 'Out for delivery').length, icon: Truck }, { label: 'Delivered', value: data.shipments.filter((s) => s.status === 'Delivered').length, icon: CheckCircle }, { label: 'On hold', value: data.shipments.filter((s) => s.status === 'On hold').length, icon: PauseCircle }].map((i) => <div key={i.label} className="rounded-md border bg-card p-5"><i.icon className="mb-3 h-5 w-5 text-accent" /><p className="font-display text-3xl">{i.value}</p><p className="text-sm text-muted-foreground">{i.label}</p></div>)}
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="relative min-w-0 flex-1 basis-64"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search number, city or location" aria-label="Search shipments" className="h-11 w-full rounded-sm border bg-card pl-9 pr-3 text-sm" /></div>
+            <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter by status" className="h-11 rounded-sm border bg-card px-3 text-sm"><option>All</option>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
+            <Button className="h-11" onClick={() => { if (!adding) setNewNumber(`CPC-${crypto.randomUUID().replaceAll('-', '').slice(0, 16).toUpperCase()}`); setAdding(!adding); setMessage(''); }}><Plus />{adding ? 'Cancel' : 'Add shipment'}</Button>
+          </div>
+          <p role="status" className="mt-3 text-sm text-primary">{message}</p>
+
+          {adding && <form className="mt-4 grid gap-4 rounded-md border bg-card p-5 sm:grid-cols-2 sm:p-6" onSubmit={(e) => { e.preventDefault(); const r = shipmentInput.safeParse(Object.fromEntries(new FormData(e.currentTarget))); if (!r.success) { setMessage(r.error.issues[0]?.message ?? 'Check the shipment details.'); return; } create.mutate({ data: r.data }); }}>
+            <h2 className="font-display text-2xl sm:col-span-2">New shipment</h2>
+            <label className="text-sm">Tracking number<input name="number" aria-label="Tracking number" required defaultValue={newNumber} minLength={12} maxLength={64} className={field} /></label>
+            <label className="text-sm">Service<select name="service" className={field}>{SERVICES.map((s) => <option key={s.title}>{s.title}</option>)}</select></label>
+            <label className="text-sm">Origin city / country<input name="origin" required maxLength={200} className={field} /></label>
+            <label className="text-sm">Destination city / country<input name="destination" required maxLength={200} className={field} /></label>
+            <label className="text-sm">Estimated delivery<input name="eta" type="date" className={field} /></label>
+            <div className="flex items-end"><Button className="h-11" disabled={create.isPending}>{create.isPending ? 'Saving…' : 'Save shipment'}</Button></div>
+            {create.error && <p role="alert" className="text-destructive sm:col-span-2">{create.error.message}</p>}
+          </form>}
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+            <div className="space-y-3">
+              {list.length === 0 && <div className="rounded-md border bg-card p-10 text-center"><Package className="mx-auto mb-3 h-8 w-8 text-muted-foreground" /><p className="font-display text-xl">{data.shipments.length ? 'No shipments match' : 'No shipments yet'}</p></div>}
+              {list.map((s) => { const p = displayProgress(s); return (
+                <button key={s.id} type="button" onClick={() => open(s)} className={`block w-full rounded-md border bg-card p-4 text-left transition hover:border-accent ${selected === s.id ? 'border-accent ring-2 ring-accent/30' : ''}`}>
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3"><p className="truncate font-semibold">{s.number}</p><span className="rounded-sm bg-secondary px-2 py-0.5 text-xs">{s.status}</span></div>
+                  <p className="mt-1 text-sm">{s.origin} → {s.destination}</p>
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{s.current_location || 'No location yet'}</span>{s.distance_km != null && <span className="inline-flex items-center gap-1"><RouteIcon className="h-3 w-3" />{s.distance_left_km ?? s.distance_km} of {s.distance_km} km left</span>}<span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{new Date(s.updated_at).toLocaleString()}</span></div>
+                  <div className="mt-3 flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-primary" style={{ width: `${p}%` }} /></div><span className="text-xs font-semibold">{p}%</span></div>
+                </button>); })}
+              <p className="text-xs text-muted-foreground">Showing up to the latest 100 shipments.</p>
+            </div>
+
+            <aside className="lg:sticky lg:top-20 lg:self-start">
+              {!active ? <div className="rounded-md border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">Select a shipment to edit its status, percentage, distance, location, date and time.</div> :
+              <div className="rounded-md border bg-card p-5">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"><div className="min-w-0"><p className="text-xs text-muted-foreground">Editing</p><h2 className="truncate font-semibold">{active.number}</h2></div><button type="button" aria-label="Close editor" onClick={() => setSelected(null)} className="p-1"><X className="h-4 w-4" /></button></div>
+                <form key={active.id} className="mt-4 grid grid-cols-2 gap-3" onSubmit={(e) => { e.preventDefault(); const r = updateInput.safeParse({ ...Object.fromEntries(new FormData(e.currentTarget)), id: active.id }); if (!r.success) { setMessage(r.error.issues[0]?.message ?? 'Check the update.'); return; } change.mutate({ data: r.data }); }}>
+                  <label className="col-span-2 text-sm">Shipment status<select name="status" defaultValue={active.status} className={field}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></label>
+                  <label className="col-span-2 text-sm">Delivery progress: <strong>{pct}%</strong>
+                    <div className="mt-1 flex items-center gap-3"><input type="range" min={0} max={100} value={pct} onChange={(e) => setPct(Number(e.target.value))} aria-label="Progress slider" className="flex-1 accent-[var(--primary)]" /><input name="progress" type="number" min={0} max={100} value={pct} onChange={(e) => setPct(Math.max(0, Math.min(100, Number(e.target.value))))} aria-label="Progress percentage" className="h-11 w-20 rounded-sm border bg-background px-2 text-sm" /></div></label>
+                  <label className="text-sm">Total distance (km)<input name="distance" type="number" min={0} step="any" defaultValue={active.distance_km ?? ''} className={field} /></label>
+                  <label className="text-sm">Distance left (km)<input name="distanceLeft" type="number" min={0} step="any" defaultValue={active.distance_left_km ?? ''} className={field} /></label>
+                  <label className="col-span-2 text-sm">Current location<input name="location" required maxLength={200} defaultValue={active.current_location} placeholder="e.g. Port of Rotterdam" className={field} /></label>
+                  <label className="text-sm">Update date & time<input name="occurredAt" type="datetime-local" defaultValue={localNow()} className={field} /></label>
+                  <label className="text-sm">Estimated delivery<input name="eta" type="date" defaultValue={active.eta ?? ''} className={field} /></label>
+                  <label className="col-span-2 text-sm">Customer-visible note<textarea name="note" maxLength={500} className="mt-1 min-h-20 w-full rounded-sm border bg-background p-3 text-sm" /></label>
+                  <div className="col-span-2 flex flex-wrap gap-2"><Button disabled={change.isPending}>{change.isPending ? 'Saving…' : 'Save update'}</Button><Button variant="ghost" asChild><Link to="/track" search={{ n: active.number }}><ExternalLink />Customer view</Link></Button></div>
+                  {change.error && <p role="alert" className="col-span-2 text-sm text-destructive">{change.error.message}</p>}
+                </form>
+                <h3 className="mb-2 mt-6 text-sm font-semibold">Tracking history</h3>
+                <ol className="max-h-72 space-y-3 overflow-auto">{data.events.filter((e) => e.shipment_id === active.id).map((e) => <li key={e.id} className="border-l-2 border-accent pl-3 text-sm"><p className="font-semibold">{e.status}</p><p className="text-xs">{e.location} · {new Date(e.occurred_at).toLocaleString()}</p>{e.note && <p className="text-xs text-muted-foreground">{e.note}</p>}</li>)}</ol>
+              </div>}
+            </aside>
+          </div>
+        </>}
+      </div>
+    </div>
+  );
 }

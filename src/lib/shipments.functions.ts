@@ -35,7 +35,7 @@ export const createShipment = createServerFn({ method: 'POST' }).middleware([req
 export const updateTracking = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((value) => updateInput.parse(value)).handler(async ({ context, data }) => {
   const role = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
   if (role.error || !role.data) throw new Error('Administrator access required.');
-  const result = await context.supabase.rpc('update_tracking', { _id: data.id, _status: data.status, _location: data.location, _note: data.note });
+  const result = await context.supabase.rpc('save_tracking', { _id: data.id, _status: data.status, _location: data.location, _note: data.note, _progress: data.progress as number, _distance: data.distance as number, _distance_left: data.distanceLeft as number, _eta: data.eta as string, _occurred_at: data.occurredAt as string });
   if (result.error) throw new Error('Unable to save tracking update.');
   return { saved: true };
 });
