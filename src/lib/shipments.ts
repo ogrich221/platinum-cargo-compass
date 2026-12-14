@@ -8,6 +8,31 @@ export const trackingNumber = z
   .toUpperCase()
   .regex(/^[A-Z0-9-]{12,64}$/, 'Use 12–64 letters, numbers or hyphens.');
 
+const SERVICE_CODES: Record<string, string> = {
+  'Domestic Courier Delivery': 'DOM',
+  'International Shipping': 'INT',
+  'Express Delivery': 'EXP',
+  'Corporate Logistics': 'COR',
+  'Freight & Cargo Services': 'FRT',
+  'Document Delivery': 'DOC',
+};
+
+export function generateTrackingCode(service?: string, now = new Date()): string {
+  const code = (service && SERVICE_CODES[service]) || 'CGO';
+  const yy = String(now.getUTCFullYear()).slice(-2);
+  const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  const sixDigits = String((buf[0]! % 900000) + 100000);
+  // Mod-10 check digit over the 6-digit serial for an authentic waybill format
+  let sum = 0;
+  for (let i = 0; i < sixDigits.length; i++) {
+    sum += Number(sixDigits[i]) * (i + 1);
+  }
+  const checkDigit = sum % 10;
+  return `CPC-${code}-${yy}${mm}-${sixDigits}${checkDigit}`;
+}
+
 const optNum = (max: number) =>
   z
     .union([z.literal(''), z.coerce.number().min(0).max(max)])

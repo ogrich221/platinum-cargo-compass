@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  generateTrackingCode,
   isShipmentOverdue,
   shipmentDetailsInput,
   shipmentInput,
@@ -132,6 +133,18 @@ describe('shipment tracking rules', () => {
     expect(csv).toContain('Tracking Number,Service,Origin');
     expect(csv).toContain("'=HYPERLINK");
     expect(csv).toContain('"London, UK"');
+  });
+  it('generates realistic service-coded waybill tracking numbers that pass validation', () => {
+    const fixedDate = new Date('2026-12-14T12:00:00Z');
+    const exp = generateTrackingCode('Express Delivery', fixedDate);
+    const frt = generateTrackingCode('Freight & Cargo Services', fixedDate);
+    const intl = generateTrackingCode('International Shipping', fixedDate);
+    expect(exp).toMatch(/^CPC-EXP-2612-\d{7}$/);
+    expect(frt).toMatch(/^CPC-FRT-2612-\d{7}$/);
+    expect(intl).toMatch(/^CPC-INT-2612-\d{7}$/);
+    expect(trackingNumber.safeParse(exp).success).toBe(true);
+    expect(trackingNumber.safeParse(frt).success).toBe(true);
+    expect(trackingNumber.safeParse(intl).success).toBe(true);
   });
 });
 

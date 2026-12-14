@@ -37,6 +37,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { createShipment, deleteShipment, getDashboard, updateShipmentDetails, updateTracking } from '@/lib/shipments.functions';
 import {
   displayProgress,
+  generateTrackingCode,
   isShipmentOverdue,
   shipmentDetailsInput,
   shipmentInput,
@@ -84,7 +85,6 @@ const localNow = () => {
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 16);
 };
-const generateTrackingNumber = () => `CPC-${crypto.randomUUID().replaceAll('-', '').slice(0, 16).toUpperCase()}`;
 
 type SortKey = 'number' | 'route' | 'status' | 'progress' | 'eta' | 'updated_at';
 type SortDir = 'ascending' | 'descending';
@@ -113,7 +113,8 @@ function Admin() {
   const cache = useQueryClient();
   const navigate = useNavigate();
 
-  const [newNumber, setNewNumber] = useState(generateTrackingNumber);
+  const [newService, setNewService] = useState(SERVICES[0]?.title ?? 'Domestic Courier Delivery');
+  const [newNumber, setNewNumber] = useState(() => generateTrackingCode(SERVICES[0]?.title));
   const [selected, setSelected] = useState<string | null>(null);
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('update');
   const [message, setMessage] = useState('');
@@ -221,7 +222,7 @@ function Admin() {
   };
 
   const openCreateModal = () => {
-    setNewNumber(generateTrackingNumber());
+    setNewNumber(generateTrackingCode(newService));
     create.reset();
     setErrorMessage('');
     createDialogRef.current?.showModal();
@@ -1345,7 +1346,7 @@ function Admin() {
                 type="button"
                 variant="outline"
                 className="h-11"
-                onClick={() => setNewNumber(generateTrackingNumber())}
+                onClick={() => setNewNumber(generateTrackingCode(newService))}
               >
                 Regenerate
               </Button>
@@ -1354,7 +1355,16 @@ function Admin() {
 
           <label className="text-sm sm:col-span-2">
             Service
-            <select name="service" className={field}>
+            <select
+              name="service"
+              value={newService}
+              onChange={(e) => {
+                const svc = e.target.value;
+                setNewService(svc);
+                setNewNumber(generateTrackingCode(svc));
+              }}
+              className={field}
+            >
               {SERVICES.map((s) => (
                 <option key={s.title}>{s.title}</option>
               ))}
