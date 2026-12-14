@@ -1,4 +1,5 @@
 export const BRAND = "Chartered Platinum Cargo";
+export const CONTACT_EMAIL = "contactsupport@charteredplatinumcargo.click";
 
 export const SERVICES = [
   { title: "Domestic Courier Delivery", text: "Fast, dependable parcel delivery from one city to the next." },

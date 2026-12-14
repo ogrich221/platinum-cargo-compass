@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Shared brand and service copy lives in src/lib/site.ts; header/footer in src/components/SiteChrome.tsx rendered by __root.tsx. Why: one source for site content.
+- Public support email is defined by CONTACT_EMAIL in src/lib/site.ts and reused by contact links. Why: keep public contact details consistent without changing account identities.
 - Shipment validation lives in src/lib/shipments.ts and Cloud calls in shipments.functions.ts; admin writes verify user_roles and RLS, and public lookup uses an exact-number RPC with safe fields only. Why: prevent unauthorized changes and shipment enumeration.
 - Private routes use the client-only _authenticated.tsx layout and server auth middleware; profiles never hold roles. Why: avoid SSR sign-in loops and privilege escalation.
 

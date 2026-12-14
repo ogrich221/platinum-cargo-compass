@@ -4,3 +4,5 @@
 - [x] Verify tracking, access restrictions and mobile layout
 - [x] Preserve the sole approved administrator without automatic signup promotion
 - [x] Keep shipment contacts and tracking notes out of public tracking
+- [x] Use the supplied public support email throughout this website, without business phone numbers
+- [ ] Apply contact details to other projects — requires opening each project for editing; cross-project access here is read-only

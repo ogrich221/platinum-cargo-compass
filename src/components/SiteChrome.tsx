@@ -1,7 +1,7 @@
 import { Link, useRouter, useCanGoBack } from "@tanstack/react-router";
 import { useState } from "react";
 import { Menu, X, ArrowLeft, ArrowRight, Home } from "lucide-react";
-import { BRAND } from "@/lib/site";
+import { BRAND, CONTACT_EMAIL } from "@/lib/site";
 import { LanguageSelector } from "./LanguageSelector";
 
 const NAV = [
@@ -72,6 +72,7 @@ export function Footer() {
         <div className="sm:col-span-2">
           <Logo />
           <p className="mt-4 max-w-sm text-sm">Premium courier, freight and logistics — by sea, by air and by road, handled with care at every step.</p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="mt-4 inline-block max-w-full break-all text-sm text-accent hover:underline">{CONTACT_EMAIL}</a>
         </div>
         <div>
           <h4 className="mb-3 text-xs uppercase tracking-[0.2em] text-accent">Company</h4>
