@@ -34,3 +34,4 @@ use the editor.
 - Private routes use the client-only _authenticated.tsx layout and server auth middleware; profiles never hold roles. Why: avoid SSR sign-in loops and privilege escalation.
 
 - Sitemap URLs derive from required staticData.sitemap decisions on routes via src/lib/sitemap.ts; exclude private subtrees and omit non-authoritative lastmod. Why: public discovery stays current without exposing private pages.
+- PageLoading lives in the root shell and follows hydration/router loading state without a forced delay. Why: one branded loading screen covers initial openings and navigation without slowing ready pages.

@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header, Footer } from "../components/SiteChrome";
+import { PageLoading } from "../components/PageLoading";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -119,6 +120,8 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
+        <PageLoading />
+        <noscript><style>{`.company-page-loading { display: none !important; }`}</style></noscript>
         <Scripts />
       </body>
     </html>
