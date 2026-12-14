@@ -6,7 +6,8 @@ import { lovable } from '@/integrations/lovable';
 import { PageHero } from '@/components/SiteChrome';
 import { Button } from '@/components/ui/button';
 import { PasswordInput } from '@/components/PasswordInput';
-export const Route = createFileRoute('/auth')({ head: () => ({ meta: [{ title: 'Administrator Sign In | Chartered Platinum Cargo' }, { name: 'description', content: 'Secure access to shipment administration.' }, { property: 'og:title', content: 'Administrator Sign In | Chartered Platinum Cargo' }, { property: 'og:description', content: 'Secure access to shipment administration.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }), component: Auth });
+export const Route = createFileRoute('/auth')({
+  staticData: { sitemap: false }, head: () => ({ meta: [{ title: 'Administrator Sign In | Chartered Platinum Cargo' }, { name: 'description', content: 'Secure access to shipment administration.' }, { property: 'og:title', content: 'Administrator Sign In | Chartered Platinum Cargo' }, { property: 'og:description', content: 'Secure access to shipment administration.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }), component: Auth });
 function Auth() {
   const navigate = useNavigate();
   const [signup, setSignup] = useState(false);

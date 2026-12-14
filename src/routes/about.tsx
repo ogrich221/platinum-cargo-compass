@@ -3,6 +3,7 @@ import ship from "@/assets/ship.jpg";
 import { ImageBadge, PageHero } from "@/components/SiteChrome";
 
 export const Route = createFileRoute("/about")({
+  staticData: { sitemap: true },
   head: () => ({ meta: [{ title: "About Us | Chartered Platinum Cargo" }, { name: "description", content: "Chartered Platinum Cargo moves the world forward, one delivery at a time." }, { property: "og:title", content: "About Us | Chartered Platinum Cargo" }, { property: "og:description", content: "Chartered Platinum Cargo moves the world forward, one delivery at a time." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: About,
 });

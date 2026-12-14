@@ -3,6 +3,7 @@ import { PageHero } from "@/components/SiteChrome";
 import { SERVICES } from "@/lib/site";
 
 export const Route = createFileRoute("/services")({
+  staticData: { sitemap: true },
   head: () => ({ meta: [{ title: "Services | Chartered Platinum Cargo" }, { name: "description", content: "Domestic courier, international shipping, express, corporate logistics, freight and document delivery." }, { property: "og:title", content: "Services | Chartered Platinum Cargo" }, { property: "og:description", content: "Domestic courier, international shipping, express, corporate logistics, freight and document delivery." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Services,
 });

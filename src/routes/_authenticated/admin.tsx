@@ -52,6 +52,7 @@ import { SERVICES } from '@/lib/site';
 const options = () => queryOptions({ queryKey: ['admin-shipments'], queryFn: () => getDashboard() });
 
 export const Route = createFileRoute('/_authenticated/admin')({
+  staticData: { sitemap: false },
   loader: ({ context }) => context.queryClient.ensureQueryData(options()),
   head: () => ({
     meta: [

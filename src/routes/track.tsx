@@ -10,6 +10,7 @@ import { displayProgress, trackingNumber } from "@/lib/shipments";
 const options = (n?: string) => queryOptions({ queryKey: ["tracking", n], queryFn: () => n && trackingNumber.safeParse(n).success ? lookupShipment({ data: n }) : Promise.resolve(null), staleTime: 0 });
 
 export const Route = createFileRoute("/track")({
+  staticData: { sitemap: true },
   validateSearch: z.object({ n: z.string().optional() }),
   loaderDeps: ({ search }) => ({ n: search.n }),
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(options(deps.n)),
