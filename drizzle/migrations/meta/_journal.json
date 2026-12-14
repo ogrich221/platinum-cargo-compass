@@ -43,6 +43,13 @@
       "when": 1797271026237,
       "tag": "0005_private_tracking_notes_and_disable_auto_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797272748099,
+      "tag": "0006_enforce_secure_tracking_numbers",
+      "breakpoints": true
     }
   ]
 }
