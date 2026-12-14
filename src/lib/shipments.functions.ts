@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
 import { createClient } from '@supabase/supabase-js';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import type { Database } from '@/integrations/supabase/types';
@@ -38,4 +39,9 @@ export const updateTracking = createServerFn({ method: 'POST' }).middleware([req
   const result = await context.supabase.rpc('save_tracking', { _id: data.id, _status: data.status, _location: data.location, _note: data.note, _progress: data.progress as number, _distance: data.distance as number, _distance_left: data.distanceLeft as number, _eta: data.eta as string, _occurred_at: data.occurredAt as string });
   if (result.error) throw new Error('Unable to save tracking update.');
   return { saved: true };
+});
+export const deleteShipment = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((value) => z.object({ id: z.uuid() }).parse(value)).handler(async ({ context, data }) => {
+  const result = await context.supabase.rpc('delete_shipment', { _id: data.id });
+  if (result.error) throw new Error(result.error.message.includes('Administrator') ? 'Administrator access required.' : 'Unable to delete shipment.');
+  return { deleted: true };
 });
