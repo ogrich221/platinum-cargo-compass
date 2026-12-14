@@ -65,6 +65,13 @@ export const createShipment = createServerFn({ method: 'POST' })
       .select('id')
       .single();
     if (result.error) throw new Error(result.error.code === '23505' ? 'This tracking number already exists.' : 'Unable to save shipment.');
+    const contactNote = `Sender: ${data.senderName} (${data.senderContact}) | Receiver: ${data.receiverName} (${data.receiverContact})`.slice(0, 500);
+    await context.supabase.from('tracking_events').insert({
+      shipment_id: result.data.id,
+      status: 'Shipment created',
+      location: data.currentLocation || data.origin,
+      note: contactNote,
+    });
     return result.data;
   });
 

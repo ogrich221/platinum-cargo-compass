@@ -43,11 +43,15 @@ export const shipmentInput = z
   .object({
     number: trackingNumber,
     service: z.string().trim().min(1).max(100),
-    origin: z.string().trim().min(1).max(200),
-    destination: z.string().trim().min(1).max(200),
+    origin: z.string().trim().min(1, 'Origin is required.').max(200),
+    destination: z.string().trim().min(1, 'Destination is required.').max(200),
     eta: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal('')),
     currentLocation: z.string().trim().max(200).optional(),
     distance: optNum(100000),
+    senderName: z.string().trim().min(2, 'Sender full name is required.').max(120),
+    senderContact: z.string().trim().min(5, 'Sender phone or email is required.').max(120),
+    receiverName: z.string().trim().min(2, 'Receiver full name is required.').max(120),
+    receiverContact: z.string().trim().min(5, 'Receiver phone or email is required.').max(120),
   });
 
 export const shipmentDetailsInput = z

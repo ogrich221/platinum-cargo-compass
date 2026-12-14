@@ -143,3 +143,28 @@ export function buildGoogleMapsEmbedUrl(query: string, zoom = 13): string {
 export function buildStreetViewUrl(lat: number, lon: number): string {
   return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lon.toFixed(6)}`;
 }
+
+export interface RouteDistanceMetrics {
+  totalKm: number;
+  leftKm: number;
+  progress: number;
+}
+
+export async function calculateRouteMetrics(
+  origin: string,
+  destination: string,
+  currentLocation?: string,
+  signal?: AbortSignal,
+): Promise<RouteDistanceMetrics | null> {
+  const [orig, dest, curr] = await Promise.all([
+    geocodePlace(origin, signal),
+    geocodePlace(destination, signal),
+    currentLocation?.trim() ? geocodePlace(currentLocation, signal) : Promise.resolve(null),
+  ]);
+  if (!orig || !dest) return null;
+  const totalKm = Math.max(1, haversineKm(orig, dest));
+  const activePoint = curr ?? orig;
+  const leftKm = Math.min(totalKm, Math.max(0, haversineKm(activePoint, dest)));
+  const progress = Math.max(0, Math.min(100, Math.round(((totalKm - leftKm) / totalKm) * 100)));
+  return { totalKm, leftKm, progress };
+}

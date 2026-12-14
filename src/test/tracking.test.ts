@@ -12,6 +12,7 @@ import {
 import {
   buildOsmEmbedUrl,
   buildStreetViewUrl,
+  calculateRouteMetrics,
   compassLabel,
   computeBearing,
   haversineKm,
@@ -25,7 +26,7 @@ describe('shipment tracking rules', () => {
   it('requires a sufficiently long tracking number', () => {
     expect(trackingNumber.safeParse('CPC').success).toBe(false);
   });
-  it('requires origin and destination for shipment creation', () => {
+  it('requires origin, destination, and sender/receiver contact details for shipment creation', () => {
     expect(
       shipmentInput.safeParse({
         number: 'CPC-EXP-772910',
@@ -33,8 +34,40 @@ describe('shipment tracking rules', () => {
         origin: '',
         destination: 'New York',
         eta: '',
+        senderName: 'Alice Vance',
+        senderContact: '+44 20 7946 0192',
+        receiverName: 'Marcus Chen',
+        receiverContact: '+1 212 555 0148',
       }).success,
     ).toBe(false);
+
+    expect(
+      shipmentInput.safeParse({
+        number: 'CPC-EXP-772910',
+        service: 'Express Delivery',
+        origin: 'London, UK',
+        destination: 'New York, USA',
+        eta: '',
+        senderName: '',
+        senderContact: '',
+        receiverName: 'Marcus Chen',
+        receiverContact: '+1 212 555 0148',
+      }).success,
+    ).toBe(false);
+
+    expect(
+      shipmentInput.safeParse({
+        number: 'CPC-EXP-772910',
+        service: 'Express Delivery',
+        origin: 'London, UK',
+        destination: 'New York, USA',
+        eta: '',
+        senderName: 'Alice Vance',
+        senderContact: '+44 20 7946 0192',
+        receiverName: 'Marcus Chen',
+        receiverContact: '+1 212 555 0148',
+      }).success,
+    ).toBe(true);
   });
   it('requires a location for tracking updates', () => {
     expect(
@@ -166,5 +199,18 @@ describe('geo tracking helpers', () => {
     expect(osm).toContain('marker=51.50740%2C-0.12780');
     const sv = buildStreetViewUrl(51.5074, -0.1278);
     expect(sv).toBe('https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=51.507400,-0.127800');
+  });
+  it('auto-calculates route km and progress from location to destination', async () => {
+    const metrics = await calculateRouteMetrics('London, UK', 'New York, USA', 'Dublin, Ireland');
+    // Even if offline, London & New York resolve via preset hubs
+    const presetMetrics = await calculateRouteMetrics('London, UK', 'New York, USA', 'London, UK');
+    expect(presetMetrics).not.toBeNull();
+    expect(presetMetrics!.totalKm).toBeGreaterThan(5000);
+    expect(presetMetrics!.leftKm).toBe(presetMetrics!.totalKm);
+    expect(presetMetrics!.progress).toBe(0);
+    if (metrics) {
+      expect(metrics.totalKm).toBeGreaterThan(5000);
+      expect(metrics.leftKm).toBeLessThanOrEqual(metrics.totalKm);
+    }
   });
 });

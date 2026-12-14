@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TrackingMapPanel } from '@/components/TrackingMapPanel';
+import { calculateRouteMetrics } from '@/lib/geo';
 import { supabase } from '@/integrations/supabase/client';
 import { createShipment, deleteShipment, getDashboard, updateShipmentDetails, updateTracking } from '@/lib/shipments.functions';
 import {
@@ -115,6 +116,11 @@ function Admin() {
 
   const [newService, setNewService] = useState(SERVICES[0]?.title ?? 'Domestic Courier Delivery');
   const [newNumber, setNewNumber] = useState(() => generateTrackingCode(SERVICES[0]?.title));
+  const [newOrigin, setNewOrigin] = useState('');
+  const [newDestination, setNewDestination] = useState('');
+  const [newDistance, setNewDistance] = useState('');
+  const [calculatingNewDist, setCalculatingNewDist] = useState(false);
+
   const [selected, setSelected] = useState<string | null>(null);
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('update');
   const [message, setMessage] = useState('');
@@ -128,9 +134,11 @@ function Admin() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const [editStatus, setEditStatus] = useState<string>('Shipment created');
+  const [editLocation, setEditLocation] = useState('');
   const [pct, setPct] = useState(0);
   const [totalDist, setTotalDist] = useState('');
   const [leftDist, setLeftDist] = useState('');
+  const [calculatingEditDist, setCalculatingEditDist] = useState(false);
 
   const createDialogRef = useRef<HTMLDialogElement>(null);
   const deleteDialogRef = useRef<HTMLDialogElement>(null);
@@ -202,15 +210,70 @@ function Admin() {
   useEffect(() => {
     if (!active) return;
     setEditStatus(active.status);
+    setEditLocation(active.current_location);
     setPct(displayProgress(active));
     setTotalDist(active.distance_km != null ? String(active.distance_km) : '');
     setLeftDist(active.distance_left_km != null ? String(active.distance_left_km) : '');
   }, [active]);
 
+  // Auto-calculate total distance (km) in New Shipment modal when origin & destination are entered.
+  useEffect(() => {
+    const orig = newOrigin.trim();
+    const dest = newDestination.trim();
+    if (orig.length < 2 || dest.length < 2) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      setCalculatingNewDist(true);
+      calculateRouteMetrics(orig, dest, undefined, controller.signal)
+        .then((metrics) => {
+          if (controller.signal.aborted || !metrics) return;
+          setNewDistance(String(metrics.totalKm));
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setCalculatingNewDist(false);
+        });
+    }, 400);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [newOrigin, newDestination]);
+
+  // Auto-calculate remaining km & progress bar when admin updates current location in Inspector.
+  useEffect(() => {
+    if (!active) return;
+    const loc = editLocation.trim();
+    if (loc.length < 2 || loc === active.current_location.trim()) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      setCalculatingEditDist(true);
+      calculateRouteMetrics(active.origin, active.destination, loc, controller.signal)
+        .then((metrics) => {
+          if (controller.signal.aborted || !metrics) return;
+          const totalNum = totalDist ? Number(totalDist) : metrics.totalKm;
+          const effectiveTotal = Number.isFinite(totalNum) && totalNum > 0 ? totalNum : metrics.totalKm;
+          const clampedLeft = Math.min(effectiveTotal, metrics.leftKm);
+          if (!totalDist) setTotalDist(String(effectiveTotal));
+          setLeftDist(String(clampedLeft));
+          if (editStatus !== 'Delivered') {
+            setPct(Math.max(0, Math.min(100, Math.round(((effectiveTotal - clampedLeft) / effectiveTotal) * 100))));
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setCalculatingEditDist(false);
+        });
+    }, 450);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [editLocation, active, totalDist, editStatus]);
+
   const open = (s: (typeof data.shipments)[number], tab: InspectorTab = 'update') => {
     setSelected(s.id);
     setInspectorTab(tab);
     setEditStatus(s.status);
+    setEditLocation(s.current_location);
     setPct(displayProgress(s));
     setTotalDist(s.distance_km != null ? String(s.distance_km) : '');
     setLeftDist(s.distance_left_km != null ? String(s.distance_left_km) : '');
@@ -223,6 +286,9 @@ function Admin() {
 
   const openCreateModal = () => {
     setNewNumber(generateTrackingCode(newService));
+    setNewOrigin('');
+    setNewDestination('');
+    setNewDistance('');
     create.reset();
     setErrorMessage('');
     createDialogRef.current?.showModal();
@@ -1078,7 +1144,15 @@ function Admin() {
                             min={0}
                             step="any"
                             value={totalDist}
-                            onChange={(e) => setTotalDist(e.target.value)}
+                            onChange={(e) => {
+                              const nextTotal = e.target.value;
+                              setTotalDist(nextTotal);
+                              const t = Number(nextTotal);
+                              const l = Number(leftDist);
+                              if (nextTotal !== '' && leftDist !== '' && t > 0 && l >= 0 && l <= t) {
+                                setPct(Math.round(((t - l) / t) * 100));
+                              }
+                            }}
                             className={field}
                           />
                         </label>
@@ -1090,19 +1164,30 @@ function Admin() {
                             min={0}
                             step="any"
                             value={leftDist}
-                            onChange={(e) => setLeftDist(e.target.value)}
+                            onChange={(e) => {
+                              const nextLeft = e.target.value;
+                              setLeftDist(nextLeft);
+                              const t = Number(totalDist);
+                              const l = Number(nextLeft);
+                              if (totalDist !== '' && nextLeft !== '' && t > 0 && l >= 0 && l <= t) {
+                                setPct(Math.round(((t - l) / t) * 100));
+                              }
+                            }}
                             className={field}
                           />
                         </label>
 
-                        <div className="col-span-2">
+                        <div className="col-span-2 flex items-center justify-between gap-2">
                           <button
                             type="button"
                             onClick={autoCalcProgressFromDistance}
                             className="text-xs font-medium text-primary hover:underline"
                           >
-                            Auto-calculate progress % from distance
+                            Sync progress bar from km
                           </button>
+                          {calculatingEditDist && (
+                            <span className="text-xs text-muted-foreground">Calculating km to destination…</span>
+                          )}
                         </div>
 
                         <label className="col-span-2 text-sm">
@@ -1111,7 +1196,8 @@ function Admin() {
                             name="location"
                             required
                             maxLength={200}
-                            defaultValue={active.current_location}
+                            value={editLocation}
+                            onChange={(e) => setEditLocation(e.target.value)}
                             placeholder="e.g. Port of Rotterdam, Berth 4"
                             className={field}
                           />
@@ -1373,12 +1459,29 @@ function Admin() {
 
           <label className="text-sm">
             Origin city / country
-            <input name="origin" required maxLength={200} autoFocus placeholder="e.g. London, UK" className={field} />
+            <input
+              name="origin"
+              required
+              maxLength={200}
+              autoFocus
+              value={newOrigin}
+              onChange={(e) => setNewOrigin(e.target.value)}
+              placeholder="e.g. London, UK"
+              className={field}
+            />
           </label>
 
           <label className="text-sm">
             Destination city / country
-            <input name="destination" required maxLength={200} placeholder="e.g. New York, USA" className={field} />
+            <input
+              name="destination"
+              required
+              maxLength={200}
+              value={newDestination}
+              onChange={(e) => setNewDestination(e.target.value)}
+              placeholder="e.g. New York, USA"
+              className={field}
+            />
           </label>
 
           <label className="text-sm">
@@ -1387,9 +1490,40 @@ function Admin() {
           </label>
 
           <label className="text-sm">
-            Total distance (km, optional)
-            <input name="distance" type="number" min={0} step="any" placeholder="e.g. 5570" className={field} />
+            Total distance (km) {calculatingNewDist && <span className="text-xs text-muted-foreground">(calculating…)</span>}
+            <input
+              name="distance"
+              type="number"
+              min={0}
+              step="any"
+              value={newDistance}
+              onChange={(e) => setNewDistance(e.target.value)}
+              placeholder="Auto-calculated from route"
+              className={field}
+            />
           </label>
+
+          <fieldset className="grid gap-3 rounded-sm border bg-secondary/25 p-3.5 sm:col-span-2 sm:grid-cols-2">
+            <legend className="px-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Sender &amp; Receiver Contact Details (Required)
+            </legend>
+            <label className="text-sm">
+              Sender full name
+              <input name="senderName" required minLength={2} maxLength={120} placeholder="e.g. Alice Vance" className={field} />
+            </label>
+            <label className="text-sm">
+              Sender phone or email
+              <input name="senderContact" required minLength={5} maxLength={120} placeholder="+44 20 7946 0192" className={field} />
+            </label>
+            <label className="text-sm">
+              Receiver full name
+              <input name="receiverName" required minLength={2} maxLength={120} placeholder="e.g. Marcus Chen" className={field} />
+            </label>
+            <label className="text-sm">
+              Receiver phone or email
+              <input name="receiverContact" required minLength={5} maxLength={120} placeholder="+1 212 555 0148" className={field} />
+            </label>
+          </fieldset>
 
           <label className="text-sm sm:col-span-2">
             Estimated delivery
