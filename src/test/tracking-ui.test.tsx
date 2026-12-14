@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { TrackingMapPanel } from '../components/TrackingMapPanel';
 
-// Stub fetch so Nominatim network calls resolve cleanly without hitting external network in unit tests.
 vi.stubGlobal(
   'fetch',
   vi.fn(() => Promise.resolve(new Response(JSON.stringify([]), { status: 200 }))),
@@ -47,23 +46,13 @@ describe('TrackingMapPanel', () => {
     expect(screen.getByTitle('Live location map for Port of Rotterdam, Berth 4')).toBeInTheDocument();
   });
 
-  it('switches cleanly between Live Location Map, City View, and interactive 360° View', () => {
+  it('switches cleanly between Live Location Map and City View without 360° view', () => {
     render(<TrackingMapPanel shipment={sampleShipment} />);
+
+    expect(screen.queryByRole('tab', { name: /360/i })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: /City View/i }));
     expect(screen.getByTitle('City view map of Port of Rotterdam, Berth 4')).toBeInTheDocument();
     expect(screen.getByText('City Telemetry')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('tab', { name: /360° View/i }));
-    expect(screen.getByText('360° Current Location Pin')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Open Google Street View 360°/i })).toHaveAttribute(
-      'href',
-      expect.stringContaining('google.com/maps/@?api=1&map_action=pano'),
-    );
-
-    const headingBefore = screen.getByText(/360° Heading:/).textContent;
-    fireEvent.click(screen.getByRole('button', { name: '+45°' }));
-    const headingAfter = screen.getByText(/360° Heading:/).textContent;
-    expect(headingAfter).not.toBe(headingBefore);
   });
 });
