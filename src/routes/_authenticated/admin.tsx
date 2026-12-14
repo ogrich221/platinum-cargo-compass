@@ -139,6 +139,9 @@ function Admin() {
   const [totalDist, setTotalDist] = useState('');
   const [leftDist, setLeftDist] = useState('');
   const [calculatingEditDist, setCalculatingEditDist] = useState(false);
+  const [createFormError, setCreateFormError] = useState('');
+  const [updateFormError, setUpdateFormError] = useState('');
+  const [detailsFormError, setDetailsFormError] = useState('');
 
   const createDialogRef = useRef<HTMLDialogElement>(null);
   const deleteDialogRef = useRef<HTMLDialogElement>(null);
@@ -281,6 +284,8 @@ function Admin() {
     editMeta.reset();
     destroy.reset();
     setErrorMessage('');
+    setUpdateFormError('');
+    setDetailsFormError('');
     setMessage('');
   };
 
@@ -291,6 +296,7 @@ function Admin() {
     setNewDistance('');
     create.reset();
     setErrorMessage('');
+    setCreateFormError('');
     createDialogRef.current?.showModal();
   };
 
@@ -322,7 +328,9 @@ function Admin() {
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
     const filtered = data.shipments.filter((s) => {
-      if (filter === 'Overdue') {
+      if (filter === 'Active') {
+        if (s.status !== 'In transit' && s.status !== 'Out for delivery') return false;
+      } else if (filter === 'Overdue') {
         if (!isShipmentOverdue(s)) return false;
       } else if (filter !== 'All' && s.status !== filter) {
         return false;
@@ -500,8 +508,8 @@ function Admin() {
 
               <button
                 type="button"
-                onClick={() => setFilter('In transit')}
-                className={`rounded-md border bg-card p-4 text-left transition hover:border-accent ${filter === 'In transit' ? 'ring-1 ring-accent' : ''}`}
+                onClick={() => setFilter('Active')}
+                className={`rounded-md border bg-card p-4 text-left transition hover:border-accent ${filter === 'Active' ? 'ring-1 ring-accent' : ''}`}
               >
                 <div className="flex items-center justify-between">
                   <Truck className="h-5 w-5 text-indigo-600" aria-hidden="true" />
@@ -612,6 +620,7 @@ function Admin() {
                 className="h-11 rounded-sm border bg-card px-3 text-sm"
               >
                 <option value="All">All statuses</option>
+                <option value="Active">Active (In transit &amp; Out for delivery)</option>
                 {STATUSES.map((s) => (
                   <option key={s} value={s}>
                     {s}
@@ -1070,9 +1079,10 @@ function Admin() {
                           const formObj = Object.fromEntries(new FormData(e.currentTarget));
                           const r = updateInput.safeParse({ ...formObj, id: active.id });
                           if (!r.success) {
-                            setErrorMessage(r.error.issues[0]?.message ?? 'Check the update.');
+                            setUpdateFormError(r.error.issues[0]?.message ?? 'Check the update.');
                             return;
                           }
+                          setUpdateFormError('');
                           setErrorMessage('');
                           change.mutate({ data: r.data });
                         }}
@@ -1225,9 +1235,9 @@ function Admin() {
                             {change.isPending ? 'Saving…' : 'Save tracking update'}
                           </Button>
                         </div>
-                        {change.error && (
+                        {(updateFormError || change.error) && (
                           <p role="alert" className="col-span-2 text-sm text-destructive">
-                            {change.error.message}
+                            {updateFormError || change.error?.message}
                           </p>
                         )}
                       </form>
@@ -1242,9 +1252,10 @@ function Admin() {
                           const formObj = Object.fromEntries(new FormData(e.currentTarget));
                           const r = shipmentDetailsInput.safeParse({ ...formObj, id: active.id });
                           if (!r.success) {
-                            setErrorMessage(r.error.issues[0]?.message ?? 'Check the shipment details.');
+                            setDetailsFormError(r.error.issues[0]?.message ?? 'Check the shipment details.');
                             return;
                           }
+                          setDetailsFormError('');
                           setErrorMessage('');
                           editMeta.mutate({ data: r.data });
                         }}
@@ -1308,9 +1319,9 @@ function Admin() {
                             {editMeta.isPending ? 'Updating…' : 'Save shipment details'}
                           </Button>
                         </div>
-                        {editMeta.error && (
+                        {(detailsFormError || editMeta.error) && (
                           <p role="alert" className="col-span-2 text-sm text-destructive">
-                            {editMeta.error.message}
+                            {detailsFormError || editMeta.error?.message}
                           </p>
                         )}
                       </form>
@@ -1403,9 +1414,10 @@ function Admin() {
             e.preventDefault();
             const r = shipmentInput.safeParse(Object.fromEntries(new FormData(e.currentTarget)));
             if (!r.success) {
-              setErrorMessage(r.error.issues[0]?.message ?? 'Check the shipment details.');
+              setCreateFormError(r.error.issues[0]?.message ?? 'Check the shipment details.');
               return;
             }
+            setCreateFormError('');
             setErrorMessage('');
             create.mutate({ data: r.data });
           }}
@@ -1530,9 +1542,9 @@ function Admin() {
             <input name="eta" type="date" className={field} />
           </label>
 
-          {create.error && (
+          {(createFormError || create.error) && (
             <p role="alert" className="text-sm text-destructive sm:col-span-2">
-              {create.error.message}
+              {createFormError || create.error?.message}
             </p>
           )}
 
