@@ -5,7 +5,8 @@ import { PageHero } from '@/components/SiteChrome';
 import { PasswordInput } from '@/components/PasswordInput';
 import { Button } from '@/components/ui/button';
 
-export const Route = createFileRoute('/reset-password')({ head: () => ({ meta: [{ title: 'Reset Password | Chartered Platinum Cargo' }, { name: 'description', content: 'Choose a new password.' }, { name: 'robots', content: 'noindex' }] }), component: Reset });
+export const Route = createFileRoute('/reset-password')({
+  staticData: { sitemap: false }, head: () => ({ meta: [{ title: 'Reset Password | Chartered Platinum Cargo' }, { name: 'description', content: 'Choose a new password.' }, { name: 'robots', content: 'noindex' }] }), component: Reset });
 
 function Reset() {
   const navigate = useNavigate();

@@ -3,6 +3,7 @@ import { PageHero } from "@/components/SiteChrome";
 import { RequestForm } from "@/components/RequestForm";
 
 export const Route = createFileRoute("/quote")({
+  staticData: { sitemap: true },
   head: () => ({ meta: [{ title: "Get a Quote | Chartered Platinum Cargo" }, { name: "description", content: "Request a shipping quote by sea, air or road." }, { property: "og:title", content: "Get a Quote | Chartered Platinum Cargo" }, { property: "og:description", content: "Request a shipping quote by sea, air or road." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Quote,
 });

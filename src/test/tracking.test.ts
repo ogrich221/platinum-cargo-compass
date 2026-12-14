@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   generateTrackingCode,
   isShipmentOverdue,
+  newTrackingNumber,
+  publicShipment,
   shipmentDetailsInput,
   shipmentInput,
   shipmentProgress,
@@ -20,6 +22,17 @@ import {
 } from '../lib/geo';
 
 describe('shipment tracking rules', () => {
+  it('never exposes private notes or contacts in public shipment responses', () => {
+    const result = publicShipment.parse({
+      number: 'CPC-EXP-772910', service: 'Express Delivery', origin: 'London',
+      destination: 'New York', status: 'Shipment created', eta: null,
+      events: [{ date: '2026-12-14T12:00:00Z', status: 'Shipment created', location: 'London',
+        note: 'Sender: Private Person (private@example.test) | Receiver: Other Person (+1 555 0100)' }],
+    });
+    expect(result.events[0]?.note).toBe('');
+    expect(JSON.stringify(result)).not.toContain('private@example.test');
+    expect(result.events[0]?.location).toBe('London');
+  });
   it('normalizes tracking numbers for exact customer lookup', () => {
     expect(trackingNumber.parse('  cpc-exp-772910 ')).toBe('CPC-EXP-772910');
   });
@@ -29,7 +42,7 @@ describe('shipment tracking rules', () => {
   it('requires origin, destination, and sender/receiver contact details for shipment creation', () => {
     expect(
       shipmentInput.safeParse({
-        number: 'CPC-EXP-772910',
+        number: 'CPC-EXP-2612-0123456789ABCDEF0123456789ABCDEF',
         service: 'Express Delivery',
         origin: '',
         destination: 'New York',
@@ -43,7 +56,7 @@ describe('shipment tracking rules', () => {
 
     expect(
       shipmentInput.safeParse({
-        number: 'CPC-EXP-772910',
+        number: 'CPC-EXP-2612-0123456789ABCDEF0123456789ABCDEF',
         service: 'Express Delivery',
         origin: 'London, UK',
         destination: 'New York, USA',
@@ -57,7 +70,7 @@ describe('shipment tracking rules', () => {
 
     expect(
       shipmentInput.safeParse({
-        number: 'CPC-EXP-772910',
+        number: 'CPC-EXP-2612-0123456789ABCDEF0123456789ABCDEF',
         service: 'Express Delivery',
         origin: 'London, UK',
         destination: 'New York, USA',
@@ -167,17 +180,40 @@ describe('shipment tracking rules', () => {
     expect(csv).toContain("'=HYPERLINK");
     expect(csv).toContain('"London, UK"');
   });
-  it('generates realistic service-coded waybill tracking numbers that pass validation', () => {
+  it('generates service-coded tracking numbers with 128-bit random tokens', () => {
     const fixedDate = new Date('2026-12-14T12:00:00Z');
     const exp = generateTrackingCode('Express Delivery', fixedDate);
     const frt = generateTrackingCode('Freight & Cargo Services', fixedDate);
     const intl = generateTrackingCode('International Shipping', fixedDate);
-    expect(exp).toMatch(/^CPC-EXP-2612-\d{7}$/);
-    expect(frt).toMatch(/^CPC-FRT-2612-\d{7}$/);
-    expect(intl).toMatch(/^CPC-INT-2612-\d{7}$/);
+    expect(exp).toMatch(/^CPC-EXP-2612-[A-F0-9]{32}$/);
+    expect(frt).toMatch(/^CPC-FRT-2612-[A-F0-9]{32}$/);
+    expect(intl).toMatch(/^CPC-INT-2612-[A-F0-9]{32}$/);
     expect(trackingNumber.safeParse(exp).success).toBe(true);
     expect(trackingNumber.safeParse(frt).success).toBe(true);
     expect(trackingNumber.safeParse(intl).success).toBe(true);
+  });
+  it('preserves every random byte rather than reducing the token to a serial', () => {
+    const random = vi.spyOn(crypto, 'getRandomValues').mockImplementation((array) => {
+      if (!(array instanceof Uint8Array) || array.length !== 16) throw new Error('Expected 16 random bytes');
+      array.set([0, 1, 2, 3, 4, 5, 6, 7, 128, 129, 130, 131, 252, 253, 254, 255]);
+      return array;
+    });
+    try {
+      expect(generateTrackingCode('Express Delivery', new Date('2026-12-14T12:00:00Z')))
+        .toBe('CPC-EXP-2612-000102030405060780818283FCFDFEFF');
+      expect(random).toHaveBeenCalledTimes(1);
+    } finally {
+      random.mockRestore();
+    }
+  });
+  it('rejects guessable codes for new shipments while preserving existing lookup until approved', () => {
+    expect(newTrackingNumber.safeParse('CPC-EXP-2612-8492017').success).toBe(false);
+    expect(newTrackingNumber.safeParse('CPC-EXP-2612-0123456789ABCDEF0123456789ABCDEF').success).toBe(true);
+    expect(trackingNumber.safeParse('CPC-EXP-2612-8492017').success).toBe(true);
+    expect(shipmentInput.safeParse({
+      number: 'CPC-EXP-2612-8492017', service: 'Express Delivery', origin: 'London', destination: 'New York', eta: '',
+      senderName: 'Sender Name', senderContact: 'sender@example.test', receiverName: 'Receiver Name', receiverContact: 'receiver@example.test',
+    }).success).toBe(false);
   });
 });
 

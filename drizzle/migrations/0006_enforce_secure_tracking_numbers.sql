@@ -1,0 +1,1 @@
+ALTER TABLE public.shipments ADD CONSTRAINT shipments_secure_number CHECK (number ~ '^CPC-[A-Z]{3}-[0-9]{4}-[A-F0-9]{32}$');

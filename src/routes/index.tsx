@@ -9,6 +9,7 @@ import { TrackForm } from "@/components/TrackForm";
 import { SERVICES } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({ meta: [{ title: "Premium Courier & Freight | Chartered Platinum Cargo" }, { name: "description", content: "Chartered Platinum Cargo delivers parcels, documents and freight by sea, air and road — tracked, secure and on time." }, { property: "og:title", content: "Premium Courier & Freight | Chartered Platinum Cargo" }, { property: "og:description", content: "Chartered Platinum Cargo delivers parcels, documents and freight by sea, air and road — tracked, secure and on time." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Index,
 });

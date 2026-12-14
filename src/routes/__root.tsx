@@ -14,6 +14,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header, Footer } from "../components/SiteChrome";
+import { PageLoading } from "../components/PageLoading";
+import { TawkChat } from "../components/TawkChat";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -77,6 +79,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -118,6 +121,8 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
+        <PageLoading />
+        <noscript><style>{`.company-page-loading { display: none !important; }`}</style></noscript>
         <Scripts />
       </body>
     </html>
@@ -143,6 +148,7 @@ function RootComponent() {
       {!isAdmin && <Header />}
       <main><Outlet /></main>
       {!isAdmin && <Footer />}
+      <TawkChat />
     </QueryClientProvider>
   );
 }

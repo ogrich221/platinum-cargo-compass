@@ -52,6 +52,7 @@ import { SERVICES } from '@/lib/site';
 const options = () => queryOptions({ queryKey: ['admin-shipments'], queryFn: () => getDashboard() });
 
 export const Route = createFileRoute('/_authenticated/admin')({
+  staticData: { sitemap: false },
   loader: ({ context }) => context.queryClient.ensureQueryData(options()),
   head: () => ({
     meta: [
@@ -1432,13 +1433,13 @@ function Admin() {
                 name="number"
                 required
                 value={newNumber}
-                onChange={(e) => setNewNumber(e.target.value.toUpperCase())}
-                minLength={12}
+                readOnly
+                minLength={46}
                 maxLength={64}
                 autoCorrect="off"
                 autoCapitalize="characters"
                 spellCheck={false}
-                className="h-11 flex-1 rounded-sm border bg-background px-3 font-mono text-sm"
+                className="h-11 min-w-0 flex-1 rounded-sm border bg-background px-3 font-mono text-sm"
               />
               <Button
                 type="button"
@@ -1449,6 +1450,7 @@ function Admin() {
                 Regenerate
               </Button>
             </div>
+            <p className="mt-2 text-xs text-muted-foreground">Securely generated to protect shipment details. Use Regenerate for a new number.</p>
           </div>
 
           <label className="text-sm sm:col-span-2">

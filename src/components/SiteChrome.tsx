@@ -1,8 +1,7 @@
 import { Link, useRouter, useCanGoBack } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useState } from "react";
 import { Menu, X, ArrowLeft, ArrowRight, Home } from "lucide-react";
-import { BRAND } from "@/lib/site";
+import { BRAND, CONTACT_EMAIL } from "@/lib/site";
 import { LanguageSelector } from "./LanguageSelector";
 
 const NAV = [
@@ -30,9 +29,6 @@ export function Logo() {
 
 export function Header() {
   const [open, setOpen] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
-  const router = useRouter();
-  useEffect(() => { supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user)); }, [router.state.location.href]);
   return (
     <header className="fixed inset-x-0 top-0 z-40 glass-dark border-x-0 border-t-0 text-ink-foreground">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4">
@@ -49,7 +45,6 @@ export function Header() {
               {n.label}
             </Link>
           ))}
-          <Link to={signedIn ? "/admin" : "/auth"} className="text-sm text-ink-foreground/75 hover:text-accent">{signedIn ? "Dashboard" : "Admin sign in"}</Link>
           <Link to="/quote" className="rounded-sm bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground hover:bg-accent/90">
             Get a Quote
           </Link>
@@ -63,7 +58,6 @@ export function Header() {
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="rounded-sm px-2 py-3 hover:bg-ink-foreground/10">{n.label}</Link>
           ))}
-          <Link to={signedIn ? "/admin" : "/auth"} onClick={() => setOpen(false)} className="rounded-sm px-2 py-3">{signedIn ? "Dashboard" : "Admin sign in"}</Link>
           <Link to="/quote" onClick={() => setOpen(false)} className="rounded-sm px-2 py-3 text-accent">Get a Quote</Link>
         </nav>
       )}
@@ -78,6 +72,7 @@ export function Footer() {
         <div className="sm:col-span-2">
           <Logo />
           <p className="mt-4 max-w-sm text-sm">Premium courier, freight and logistics — by sea, by air and by road, handled with care at every step.</p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="mt-4 inline-block max-w-full break-all text-sm text-accent hover:underline">{CONTACT_EMAIL}</a>
         </div>
         <div>
           <h4 className="mb-3 text-xs uppercase tracking-[0.2em] text-accent">Company</h4>
@@ -85,7 +80,6 @@ export function Footer() {
             <li><Link to="/about">About us</Link></li>
             <li><Link to="/services">Services</Link></li>
             <li><Link to="/contact">Contact</Link></li>
-            <li><Link to="/admin">Admin dashboard</Link></li>
           </ul>
         </div>
         <div>

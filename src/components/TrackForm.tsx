@@ -16,7 +16,7 @@ export function TrackForm({ initial = "" }: { initial?: string }) {
           aria-label="Tracking number"
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder="Enter tracking number (e.g. CPC-EXP-2612-8492017)"
+          placeholder="Enter the full tracking number from your receipt"
           autoCapitalize="characters"
           autoCorrect="off"
           spellCheck={false}
