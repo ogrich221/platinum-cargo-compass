@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header, Footer } from "../components/SiteChrome";
 import { PageLoading } from "../components/PageLoading";
+import { TawkChat } from "../components/TawkChat";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -147,6 +148,7 @@ function RootComponent() {
       {!isAdmin && <Header />}
       <main><Outlet /></main>
       {!isAdmin && <Footer />}
+      <TawkChat />
     </QueryClientProvider>
   );
 }
