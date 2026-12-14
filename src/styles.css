@@ -198,3 +198,122 @@ dialog::backdrop {
     animation: none;
   }
 }
+
+/* Homepage Hero Scene slow-motion animations */
+@keyframes hero-wheel-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hero-truck-drive {
+  0% {
+    transform: translate(-18px, -8px) scale(0.94);
+  }
+  50% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  100% {
+    transform: translate(12px, 5px) scale(1.04);
+  }
+}
+
+@keyframes hero-truck-suspension {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes hero-plane-cruise {
+  0% {
+    transform: translate(-22px, 6px) scale(0.94);
+  }
+  50% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  100% {
+    transform: translate(16px, -4px) scale(1.04);
+  }
+}
+
+@keyframes hero-road-scroll {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+@keyframes hero-crane-trolley {
+  0%, 100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(-46px);
+  }
+}
+
+@keyframes hero-crane-hoist {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  40% {
+    transform: translateY(22px);
+  }
+  70% {
+    transform: translateY(8px);
+  }
+}
+
+.hero-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-wheel-spin 1.8s linear infinite;
+}
+
+.hero-truck-pace {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: hero-truck-drive 14s ease-in-out infinite alternate;
+}
+
+.hero-truck-cab {
+  animation: hero-truck-suspension 2.4s ease-in-out infinite;
+}
+
+.hero-plane-pace {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-plane-cruise 14s ease-in-out infinite alternate;
+}
+
+.hero-road-dashes {
+  animation: hero-road-scroll 2.8s linear infinite;
+}
+
+.hero-crane-trolley {
+  animation: hero-crane-trolley 10s ease-in-out infinite;
+}
+
+.hero-crane-hoist {
+  animation: hero-crane-hoist 10s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-wheel,
+  .hero-truck-pace,
+  .hero-truck-cab,
+  .hero-plane-pace,
+  .hero-road-dashes,
+  .hero-crane-trolley,
+  .hero-crane-hoist {
+    animation: none;
+  }
+}

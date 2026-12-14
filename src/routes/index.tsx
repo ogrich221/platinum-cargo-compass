@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldCheck, Globe2, Zap, Eye, Package, Headphones, CalendarCheck, Check } from "lucide-react";
-import hero from "@/assets/hero.jpg";
 import ship from "@/assets/ship.jpg";
 import air from "@/assets/air.jpg";
 import road from "@/assets/road.jpg";
+import { HeroScene } from "@/components/HeroScene";
 import { Eyebrow, ImageBadge } from "@/components/SiteChrome";
 import { TrackForm } from "@/components/TrackForm";
 import { SERVICES } from "@/lib/site";
@@ -37,8 +37,8 @@ function Index() {
   return (
     <>
       <section className="relative overflow-hidden bg-ink text-ink-foreground">
-        <img src={hero} alt="Silver cargo jet being loaded at night" fetchPriority="high" width={1792} height={1008} className="absolute inset-0 h-full w-full object-cover opacity-60" />
-        <div className="absolute inset-0 bg-ink-fade" />
+        <HeroScene />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/55 to-ink/20" />
         <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-32 sm:px-6 md:pb-28 md:pt-44">
           <Eyebrow>Your cargo. Our charter.</Eyebrow>
           <h1 className="max-w-4xl font-display text-4xl font-semibold leading-[1.05] sm:text-5xl md:text-7xl">
