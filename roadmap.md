@@ -2,4 +2,4 @@
 - [x] Add profiles, sign-in and administrator-only shipment dashboard
 - [x] Replace demo lookup with real shipment tracking
 - [x] Verify tracking, access restrictions and mobile layout
-- [ ] Assign owner administrator access (awaiting email address)
+- [x] First account created becomes the sole administrator
