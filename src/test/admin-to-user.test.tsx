@@ -178,13 +178,13 @@ describe('Admin-to-User end-to-end workflow', () => {
     // Open New Shipment modal & verify realistic tracking code + sender/receiver requirement + auto-distance
     fireEvent.click(screen.getByRole('button', { name: /New shipment/i }));
     const trackingInput = screen.getByLabelText('Tracking number') as HTMLInputElement;
-    expect(trackingInput.value).toMatch(/^CPC-DOM-\d{4}-\d{7}$/);
+    expect(trackingInput.value).toMatch(/^CPC-DOM-\d{4}-[A-F0-9]{32}$/);
 
     const createDialog = trackingInput.closest('dialog')!;
     fireEvent.change(within(createDialog).getByLabelText(/Service/i), {
       target: { value: 'Express Delivery' },
     });
-    expect(trackingInput.value).toMatch(/^CPC-EXP-\d{4}-\d{7}$/);
+    expect(trackingInput.value).toMatch(/^CPC-EXP-\d{4}-[A-F0-9]{32}$/);
 
     fireEvent.change(within(createDialog).getByLabelText(/Origin city \/ country/i), {
       target: { value: 'London, UK' },
